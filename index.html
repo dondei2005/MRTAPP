@@ -4,224 +4,274 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>高捷乘車通</title>
-<meta name="theme-color" content="#16233f">
+<meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 :root{
-  --navy:#16233f; --navy2:#22345c; --bg:#eef1f6; --card:#fff; --ink:#1c2333; --sub:#6b7487; --line:#dfe3ea;
-  --R:#e5004f; --O:#f39800; --accent:#1f6fe5; --ok:#1a9b5b;
-  --rad:14px;
+  --g:#3f9a62; --g2:#e8f4ec; --or:#f0a35a; --bg:#f2f3f5; --ink:#2a2f36; --sub:#7a818c; --line:#e2e4e8;
+  --R:#e5004f; --O:#f39800;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif;font-size:16px}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
-header{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 16px 12px;display:flex;align-items:center;gap:10px}
-header .logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--R) 0 50%,var(--O) 50% 100%);display:grid;place-items:center;font-weight:800;font-size:15px}
-header h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.5px}
-header .daychip{margin-left:auto;font-size:13px;background:var(--navy2);padding:5px 10px;border-radius:99px}
-main{padding:12px 12px calc(84px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
-.tab{display:none}.tab.on{display:block}
-nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
-nav.bottom button{flex:1;padding:8px 0 9px;font-size:12px;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:2px}
-nav.bottom button svg{width:24px;height:24px}
-nav.bottom button.on{color:var(--accent);font-weight:700}
-.card{background:var(--card);border-radius:var(--rad);box-shadow:0 1px 3px rgba(20,30,60,.08);margin-bottom:12px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+.wrap{max-width:640px;margin:0 auto}
 
-/* 搜尋卡 */
-.od{display:flex;align-items:stretch;padding:6px 6px 6px 14px}
-.od .rows{flex:1;min-width:0}
-.od .row{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer}
-.od .row:last-child{border-bottom:0}
-.od .mk{width:12px;height:12px;border-radius:50%;border:3px solid var(--accent);flex:none}
-.od .row.to .mk{border-color:var(--ink);background:var(--ink)}
-.od .lbl{font-size:12px;color:var(--sub);width:34px;flex:none}
-.od .val{font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.od .val.ph{color:#a6adbb;font-weight:500}
-.swap{width:48px;display:grid;place-items:center;color:var(--accent)}
-.swap svg{width:26px;height:26px}
-.when{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--line);flex-wrap:wrap}
-.when input{font:inherit;border:1px solid var(--line);border-radius:10px;padding:7px 8px;background:#f7f8fb;color:var(--ink)}
-.when input[type=date]{width:150px}.when input[type=time]{width:110px}
-.seg{display:flex;background:#eef1f6;border-radius:10px;padding:3px;gap:2px}
-.seg button{padding:6px 10px;border-radius:8px;font-size:14px;color:var(--sub)}
-.seg button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.08)}
-.nowbtn{font-size:13px;color:var(--accent);padding:6px 8px}
-.go{display:block;width:calc(100% - 28px);margin:4px 14px 14px;background:var(--accent);color:#fff;font-size:17px;font-weight:700;padding:13px;border-radius:12px}
-.hist{display:flex;gap:8px;flex-wrap:wrap;padding:0 2px 4px}
-.hist button{background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:13px}
-.sec-t{font-size:13px;color:var(--sub);margin:14px 4px 8px;font-weight:600}
+/* 頂部 */
+header{position:sticky;top:0;z-index:20;background:#fff;padding-top:env(safe-area-inset-top)}
+.hbar{display:flex;align-items:center;gap:14px;padding:12px 18px}
+.hbar svg.train{width:34px;height:34px;color:#5d636d}
+.hbar h1{margin:0;font-size:22px;font-weight:500;letter-spacing:1px;color:#4a5059;flex:1}
+.hbar .ic{width:30px;height:30px;color:#5d636d}
+.subtabs{display:flex;border-bottom:1px solid var(--line)}
+.subtabs button{flex:1;padding:12px 2px 11px;font-size:16px;color:#8a9099;border-bottom:3px solid transparent}
+.subtabs button.on{color:var(--g);border-bottom-color:var(--g)}
+main{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.tab,.sub{display:none}.tab.on,.sub.on{display:block}
+
+/* 出發／到達 */
+.form{padding:14px 10px 0}
+.fld{display:flex;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.12);cursor:pointer;min-height:58px}
+.fld .lb{width:84px;flex:none;background:var(--g);color:#fff;font-size:20px;display:grid;place-items:center;letter-spacing:2px}
+.fld .v{flex:1;display:flex;align-items:center;gap:8px;padding:0 14px;font-size:20px;min-width:0}
+.fld .v span.t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fld .v.ph{color:#b3b8bf}
+.mid{display:flex;align-items:center;justify-content:space-between;padding:8px 4px 8px 8px}
+.mid .hint{color:var(--g);font-size:15px}
+.rbtn{width:46px;height:46px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18);display:grid;place-items:center;color:var(--g)}
+.rbtn svg{width:24px;height:24px}
+.datebar{display:flex;align-items:center;gap:10px;background:#fff;margin:12px 0 0;padding:15px 14px;cursor:pointer;box-shadow:0 1px 1px rgba(0,0,0,.05)}
+.datebar svg{width:26px;height:26px;color:#4a5059;flex:none}
+.datebar .k{font-size:17px}
+.datebar .w{font-size:17px;margin-left:8px}
+.cond{background:#fff;margin-top:12px;padding:10px 4px 12px}
+.cond .ct{text-align:center;font-size:13px;color:#555b63;margin-bottom:8px}
+.cond .row{display:flex}
+.cond .row button{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12.5px;color:#7d838c}
+.cond .row button svg{width:30px;height:30px;color:#4f555e}
+.cond .row button.act{color:var(--g);font-weight:700}.cond .row button.act svg{color:var(--g)}
+.search{display:block;width:calc(100% - 64px);margin:18px auto 22px;background:var(--or);color:#fff;font-size:22px;font-weight:700;padding:15px;border-radius:6px;box-shadow:0 2px 3px rgba(0,0,0,.15);letter-spacing:3px}
 
 /* 結果 */
-.res-head{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 8px}
-.res-head .t{font-weight:700}
-.res-head .s{font-size:13px;color:var(--sub)}
-.route{padding:14px 16px;cursor:pointer;position:relative}
-.route .tm{font-size:22px;font-weight:800;letter-spacing:.3px}
-.route .tm .ar{color:var(--sub);font-weight:500;margin:0 6px}
-.route .meta{font-size:13.5px;color:var(--sub);margin-top:4px;display:flex;gap:10px;flex-wrap:wrap}
-.route .meta b{color:var(--ink)}
-.route .bars{display:flex;gap:4px;margin-top:10px;align-items:center}
-.route .bar{height:6px;border-radius:3px}
-.route .tag{position:absolute;right:14px;top:14px;font-size:11px;font-weight:700;padding:3px 7px;border-radius:6px;background:#e7f1ff;color:var(--accent)}
-.more{display:flex;gap:8px;margin:2px 0 12px}
-.more button{flex:1;background:#fff;border:1px solid var(--line);padding:10px;border-radius:12px;font-size:14px;color:var(--accent);font-weight:600}
+#results{scroll-margin-top:120px}
+.rh{display:flex;align-items:baseline;justify-content:space-between;padding:10px 14px 8px}
+.rh b{font-size:17px}.rh span{font-size:13px;color:var(--sub)}
+.rlist{background:#fff}
+.ritem{display:flex;align-items:center;gap:10px;padding:13px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.ritem .no{width:26px;height:26px;border-radius:50%;background:var(--g2);color:var(--g);font-weight:700;font-size:14px;display:grid;place-items:center;flex:none}
+.ritem .main{flex:1;min-width:0}
+.ritem .tm{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}
+.ritem .tm small{font-size:15px;color:var(--sub);font-weight:400;margin:0 5px}
+.ritem .meta{font-size:13.5px;color:var(--sub);margin-top:3px}
+.ritem .meta b{color:var(--ink);font-weight:600}
+.ritem .bdg{display:flex;gap:4px;margin-top:6px}
+.bd{font-size:11.5px;font-weight:700;padding:2px 6px;border-radius:3px;color:#fff}
+.bd.fast{background:#e06a3b}.bd.xf0{background:var(--g)}
+.lchip{font-size:11.5px;padding:2px 6px;border-radius:3px;color:#fff}
+.ritem .arr{color:#c0c4ca;font-size:20px}
+.pager{display:flex;background:#fff;border-top:1px solid var(--line)}
+.pager button{flex:1;padding:13px;color:var(--g);font-size:15px}
+.pager button+button{border-left:1px solid var(--line)}
 
 /* 詳細時間軸 */
-.detail{padding:16px 14px 10px}
-.tl{position:relative}
-.tl .st{display:flex;align-items:flex-start;gap:10px;min-height:28px}
-.tl .time{width:52px;text-align:right;font-weight:800;font-size:16px;flex:none;padding-top:1px}
-.tl .time.est{font-weight:600;font-size:14px;color:var(--sub)}
-.tl .dot{width:16px;flex:none;display:flex;justify-content:center;position:relative}
-.tl .dot i{width:14px;height:14px;border-radius:50%;border:3px solid var(--c);background:#fff;margin-top:3px;z-index:1}
-.tl .dot i.s{width:8px;height:8px;border-width:2px;margin-top:7px}
-.tl .nm{flex:1;padding-bottom:6px}
-.tl .nm b{font-size:16px}
-.tl .nm .code{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:var(--c);border-radius:5px;padding:1px 5px;margin-right:6px;vertical-align:2px}
-.tl .seg-line{display:flex;gap:10px}
-.tl .seg-line .time{visibility:hidden}
-.tl .seg-line .dot::before{content:"";position:absolute;top:-4px;bottom:-4px;width:6px;background:var(--c);border-radius:3px}
-.tl .seg-line .info{flex:1;padding:6px 0 10px;font-size:14px}
-.tl .seg-line .info .ln{font-weight:700;color:var(--c)}
-.tl .seg-line .info .sub{color:var(--sub);font-size:13px;margin-top:2px}
-.tl .toggle{color:var(--accent);font-size:13px;margin-top:4px}
-.tl .mids{display:none}.tl .mids.open{display:block}
-.tl .xfer{display:flex;gap:10px;margin:2px 0}
-.tl .xfer .time{visibility:hidden}
-.tl .xfer .dot::before{content:"";position:absolute;top:-2px;bottom:-2px;width:0;border-left:3px dotted #9aa3b5}
-.tl .xfer .info{flex:1;font-size:13px;color:var(--sub);padding:8px 10px;background:#f5f7fa;border-radius:10px;margin:4px 0 8px}
-.sum{display:flex;justify-content:space-around;border-top:1px solid var(--line);margin-top:6px;padding-top:12px;text-align:center}
+.tl{background:#fff;padding:14px 12px 6px}
+.st{display:flex;align-items:flex-start;gap:10px;min-height:26px}
+.st .time{width:50px;text-align:right;font-weight:700;font-size:16px;flex:none;padding-top:2px;font-variant-numeric:tabular-nums}
+.st .time.est{font-weight:400;font-size:14px;color:var(--sub)}
+.st .dot{width:16px;flex:none;display:flex;justify-content:center}
+.st .dot i{width:14px;height:14px;border-radius:50%;border:3px solid var(--c);background:#fff;margin-top:4px}
+.st .dot i.s{width:8px;height:8px;border-width:2px;margin-top:8px}
+.st .nm{flex:1;padding-bottom:6px;font-size:15px}
+.st .nm b{font-size:17px}
+.code{display:inline-block;min-width:40px;text-align:center;font-size:11.5px;font-weight:800;color:#fff;border-radius:4px;padding:2px 4px;margin-right:6px;vertical-align:2px}
+.code.R{background:var(--R)}.code.O{background:var(--O)}.code.X{background:linear-gradient(90deg,var(--R) 0 50%,var(--O) 50%)}
+.sl{display:flex;gap:10px}
+.sl .time{width:50px;flex:none}
+.sl .dot{width:16px;flex:none;display:flex;justify-content:center}
+.sl .dot::before{content:"";width:6px;background:var(--c);border-radius:3px;margin:-4px 0}
+.sl .info{flex:1;padding:6px 0 10px;font-size:14px}
+.sl .info .ln{font-weight:700;color:var(--c)}
+.sl .info .s2{color:var(--sub);font-size:13px;margin-top:2px}
+.toggle{color:var(--g);font-size:13.5px;margin-top:5px}
+.mids{display:none}.mids.open{display:block}
+.xf{display:flex;gap:10px}
+.xf .time{width:50px;flex:none}
+.xf .dot{width:16px;flex:none;display:flex;justify-content:center}
+.xf .dot::before{content:"";border-left:3px dotted #a3a9b2;margin:-2px 0}
+.xf .info{flex:1;font-size:13px;color:#5d636d;padding:8px 10px;background:#f4f6f5;border-radius:6px;margin:4px 0 8px}
+.sum{display:flex;justify-content:space-around;background:#fff;border-top:1px solid var(--line);padding:12px 0;text-align:center}
 .sum div{font-size:12px;color:var(--sub)}.sum b{display:block;font-size:18px;color:var(--ink)}
+.favbtn{display:block;width:calc(100% - 28px);margin:12px auto 4px;padding:12px;border:1.5px solid var(--g);color:var(--g);border-radius:6px;font-size:15px;background:#fff}
+.favbtn.on{background:var(--g);color:#fff}
+
+/* 清單（我的路線、紀錄、選站） */
+.list{background:#fff}
+.list .it{display:flex;align-items:center;gap:10px;padding:14px;border-bottom:1px solid var(--line);cursor:pointer;font-size:16px}
+.list .it .x{margin-left:auto;color:#b3b8bf;font-size:13px;padding:4px 6px}
+.list .it .when{margin-left:auto;font-size:12px;color:var(--sub)}
+.gt{font-size:13px;color:var(--sub);padding:14px 14px 6px;font-weight:600}
+.empty{text-align:center;color:var(--sub);padding:40px 16px;font-size:14.5px;line-height:1.8}
+.clr{display:block;margin:14px auto;color:var(--sub);font-size:13px;text-decoration:underline}
 
 /* 時刻表 */
-.stpick{display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer}
-.stpick .val{font-size:20px;font-weight:800;flex:1}
-.stpick .chev{color:var(--sub)}
-.dirtabs{display:flex;border-top:1px solid var(--line)}
-.dirtabs button{flex:1;padding:12px 4px;font-size:15px;color:var(--sub);border-bottom:3px solid transparent}
-.dirtabs button.on{color:var(--ink);font-weight:700;border-bottom-color:var(--c,var(--accent))}
-.next{padding:14px 16px;display:flex;gap:10px;align-items:stretch}
-.next .n1{flex:1.4;background:#f3f6fb;border-radius:12px;padding:10px 12px;cursor:pointer}
-.next .n2{flex:1;background:#f8f9fb;border-radius:12px;padding:10px 12px;cursor:pointer}
-.next small{font-size:12px;color:var(--sub);display:block}
-.next .big{font-size:28px;font-weight:800}
-.next .mid{font-size:20px;font-weight:700}
-.next .cd{font-size:13px;color:var(--ok);font-weight:700}
-.daysel{padding:0 16px 12px}
-.ttable{width:100%;border-collapse:collapse}
-.ttable td{border-top:1px solid var(--line);padding:7px 6px;vertical-align:top}
-.ttable td.h{width:48px;text-align:center;font-weight:800;background:#f6f7fa;color:var(--sub)}
-.ttable td.h.cur{background:var(--navy);color:#fff}
-.ttable .m{display:inline-block;min-width:34px;padding:4px 2px;margin:1px;text-align:center;border-radius:7px;font-size:15px;cursor:pointer;font-variant-numeric:tabular-nums}
-.ttable .m.past{color:#b6bcc8}
-.ttable .m.nx{background:var(--c,var(--accent));color:#fff;font-weight:700}
-.note{font-size:12px;color:var(--sub);padding:10px 14px 14px;line-height:1.6}
+.ttsel{display:flex;background:#fff;cursor:pointer;min-height:58px;margin:14px 10px 0;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.ttsel .lb{width:84px;flex:none;background:var(--g);color:#fff;font-size:18px;display:grid;place-items:center}
+.ttsel .v{flex:1;display:flex;align-items:center;padding:0 14px;font-size:20px}
+.dirs{display:flex;background:#fff;margin-top:12px;border-bottom:1px solid var(--line)}
+.dirs button{flex:1;padding:12px 2px;color:#8a9099;font-size:15px;border-bottom:3px solid transparent}
+.dirs button.on{color:var(--ink);font-weight:700;border-bottom-color:var(--c)}
+.days{display:flex;gap:6px;padding:10px 12px;background:#fff;overflow-x:auto}
+.days button{padding:6px 12px;border:1px solid var(--line);border-radius:99px;font-size:13.5px;color:#666c75;white-space:nowrap}
+.days button.on{background:var(--g);border-color:var(--g);color:#fff}
+.nxt{display:flex;gap:8px;padding:0 12px 12px;background:#fff}
+.nxt>div{flex:1;border:1px solid var(--line);border-radius:6px;padding:9px 12px;cursor:pointer}
+.nxt small{display:block;font-size:12px;color:var(--sub)}
+.nxt .big{font-size:26px;font-weight:700}.nxt .md{font-size:19px;font-weight:700}
+.nxt .cd{font-size:13px;color:var(--g);font-weight:700}
+.ttb{width:100%;border-collapse:collapse;background:#fff}
+.ttb td{border-top:1px solid var(--line);padding:7px 6px;vertical-align:top}
+.ttb td.h{width:46px;text-align:center;font-weight:700;background:#f6f7f8;color:#6b717a}
+.ttb td.h.cur{background:var(--g);color:#fff}
+.ttb .m{display:inline-block;min-width:34px;padding:4px 2px;margin:1px;text-align:center;border-radius:4px;font-size:15.5px;cursor:pointer;font-variant-numeric:tabular-nums}
+.ttb .m.past{color:#bcc0c6}
+.ttb .m.nx{background:var(--c);color:#fff;font-weight:700}
+.note{font-size:12px;color:var(--sub);padding:10px 14px 14px;line-height:1.7}
 
 /* 路線圖 */
-.lmap{padding:6px 0 10px}
-.lmap .lh{display:flex;align-items:center;gap:8px;padding:12px 16px 6px;font-weight:800}
-.lmap .lh i{width:14px;height:14px;border-radius:4px;background:var(--c)}
-.lmap .lh small{font-weight:500;color:var(--sub);font-size:12px}
-.lmap .s{display:flex;align-items:center;gap:12px;padding:0 16px;min-height:44px;position:relative;cursor:pointer}
+.lmap{background:#fff;margin:12px 0}
+.lmap .lh{display:flex;align-items:center;gap:8px;padding:12px 16px 6px;font-weight:700}
+.lmap .lh i{width:14px;height:14px;border-radius:3px;background:var(--c)}
+.lmap .lh small{font-weight:400;color:var(--sub);font-size:12px}
+.lmap .s{display:flex;align-items:center;gap:12px;padding:0 16px;min-height:46px;position:relative;cursor:pointer}
 .lmap .s::before{content:"";position:absolute;left:31px;top:0;bottom:0;width:6px;background:var(--c)}
-.lmap .s:first-of-type::before{top:50%}.lmap .s.last::before{bottom:50%}
-.lmap .s .bd{position:relative;z-index:1;min-width:38px;text-align:center;font-size:11.5px;font-weight:800;color:var(--c);background:#fff;border:3px solid var(--c);border-radius:8px;padding:2px 3px}
-.lmap .s .bd.x{background:linear-gradient(90deg,var(--R) 0 50%,var(--O) 50%);color:#fff;border-color:#fff;box-shadow:0 0 0 2px var(--ink)}
-.lmap .s .n{flex:1;font-size:15.5px;border-bottom:1px solid var(--line);padding:12px 0}
-.lmap .s .xf{font-size:11px;color:#fff;background:var(--O);padding:2px 6px;border-radius:5px;margin-left:6px}
+.lmap .s.first::before{top:50%}.lmap .s.last::before{bottom:50%}
+.lmap .s .b{position:relative;z-index:1;min-width:40px;text-align:center;font-size:11.5px;font-weight:800;color:var(--c);background:#fff;border:3px solid var(--c);border-radius:6px;padding:2px 3px}
+.lmap .s .b.x{background:linear-gradient(90deg,var(--R) 0 50%,var(--O) 50%);color:#fff;border-color:#fff;box-shadow:0 0 0 2px var(--ink)}
+.lmap .s .n{flex:1;font-size:16px;border-bottom:1px solid var(--line);padding:13px 0}
+.lmap .s .xt{font-size:11px;color:#fff;background:var(--O);padding:2px 6px;border-radius:3px;margin-left:6px}
 
-/* 選站 / 彈窗 */
-.sheet{position:fixed;inset:0;z-index:50;background:rgba(10,15,30,.45);display:none;align-items:flex-end;justify-content:center}
+/* 營運資訊 */
+.info-c{background:#fff;margin:12px 0;padding:4px 16px 12px}
+.info-c h3{font-size:16px;margin:12px 0 8px;color:var(--g)}
+.info-c p,.info-c li{font-size:14.5px;line-height:1.8;margin:0}
+.info-c ul{padding-left:20px;margin:0}
+.info-c a{color:var(--g)}
+.fl{width:100%;border-collapse:collapse;font-size:14px;margin:4px 0}
+.fl td,.fl th{border-bottom:1px solid var(--line);padding:7px 4px;text-align:left}
+.fl th{color:var(--sub);font-weight:500;font-size:12.5px}
+
+/* 底部導覽 */
+nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.bottom .wrap{display:flex}
+nav.bottom button{flex:1;padding:8px 0 7px;font-size:12.5px;color:#7d838c;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav.bottom button svg{width:28px;height:28px}
+nav.bottom button.on{color:var(--g)}
+
+/* 彈窗 */
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.4);display:none;align-items:flex-end;justify-content:center}
 .sheet.on{display:flex}
-.sheet .box{background:var(--bg);width:100%;max-width:640px;max-height:92vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;overflow:hidden;animation:up .22s ease}
+.sheet .box{background:var(--bg);width:100%;max-width:640px;max-height:92vh;border-radius:12px 12px 0 0;display:flex;flex-direction:column;overflow:hidden;animation:up .2s ease}
 @keyframes up{from{transform:translateY(40px);opacity:.5}to{transform:none;opacity:1}}
-.sheet .bh{display:flex;align-items:center;gap:8px;padding:14px 14px 10px;background:#fff}
-.sheet .bh h3{margin:0;font-size:17px;flex:1}
-.sheet .bh .x{font-size:15px;color:var(--accent);padding:6px}
-.sheet .q{margin:0 14px 10px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);font:inherit;width:calc(100% - 28px);background:#fff}
-.sheet .bd2{overflow:auto;padding:0 12px calc(16px + env(safe-area-inset-bottom))}
-.plist .g{font-size:12px;color:var(--sub);font-weight:700;margin:12px 4px 6px}
-.plist button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;padding:11px 12px;border-bottom:1px solid var(--line);font-size:16px}
-.plist .grp{border-radius:12px;overflow:hidden}
-.plist .grp button:last-child{border-bottom:0}
-.code{display:inline-block;min-width:40px;text-align:center;font-size:11.5px;font-weight:800;color:#fff;border-radius:6px;padding:2px 4px}
-.code.R{background:var(--R)}.code.O{background:var(--O)}.code.X{background:linear-gradient(90deg,var(--R) 0 50%,var(--O) 50%)}
-.empty{text-align:center;color:var(--sub);padding:28px 10px;font-size:14px;line-height:1.7}
-.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:rgba(20,28,45,.92);color:#fff;padding:9px 16px;border-radius:99px;font-size:14px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none}
+.sheet .bh{display:flex;align-items:center;gap:8px;padding:14px 14px 12px;background:#fff;border-bottom:1px solid var(--line)}
+.sheet .bh h3{margin:0;font-size:17px;flex:1;font-weight:600}
+.sheet .bh .x{color:var(--g);font-size:15px;padding:4px 6px}
+.sheet .q{margin:10px 12px;padding:11px 12px;border-radius:6px;border:1px solid var(--line);font:inherit;width:calc(100% - 24px);background:#fff}
+.sheet .body{overflow:auto;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.wf{background:#fff;padding:14px}
+.wf .r{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.wf input{font:inherit;font-size:18px;border:1px solid var(--line);border-radius:6px;padding:9px 10px;flex:1;background:#fafafa;color:var(--ink)}
+.seg{display:flex;border:1px solid var(--g);border-radius:6px;overflow:hidden}
+.seg button{flex:1;padding:10px 2px;font-size:15px;color:var(--g)}
+.seg button+button{border-left:1px solid var(--g)}
+.seg button.on{background:var(--g);color:#fff}
+.okb{display:block;width:100%;margin-top:14px;background:var(--or);color:#fff;font-size:17px;font-weight:700;padding:12px;border-radius:6px}
+.nowb{color:var(--g);font-size:15px;padding:8px 10px;border:1px solid var(--g);border-radius:6px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:rgba(30,34,40,.9);color:#fff;padding:9px 16px;border-radius:99px;font-size:14px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
-.foot{font-size:11.5px;color:var(--sub);text-align:center;line-height:1.7;padding:6px 10px 0}
+.foot{font-size:11.5px;color:var(--sub);text-align:center;line-height:1.7;padding:8px 12px}
 </style>
 </head>
 <body>
-<header>
-  <div class="logo">高</div>
-  <h1>高捷乘車通</h1>
-  <button class="daychip" id="dayChip" title="切換日型">平常日</button>
-</header>
+<header><div class="wrap">
+  <div class="hbar">
+    <svg class="train" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 10h14M9 21l1.5-4M15 21l-1.5-4"/><circle cx="8.5" cy="13.5" r=".9" fill="currentColor"/><circle cx="15.5" cy="13.5" r=".9" fill="currentColor"/></svg>
+    <h1 id="htitle">高捷乘車通</h1>
+  </div>
+  <div class="subtabs" id="subtabs">
+    <button data-s="s-search" class="on">一般搜尋</button><button data-s="s-fav">我的路線</button><button data-s="s-hist">搜尋紀錄</button>
+  </div>
+</div></header>
 
-<main>
-  <!-- 路線搜尋 -->
+<main class="wrap">
+  <!-- 乘車查詢 -->
   <section class="tab on" id="tab-search">
-    <div class="card">
-      <div class="od">
-        <div class="rows">
-          <div class="row from" data-pick="from"><span class="mk"></span><span class="lbl">出發</span><span class="val ph" id="fromVal">選擇出發站</span></div>
-          <div class="row to" data-pick="to"><span class="mk"></span><span class="lbl">到達</span><span class="val ph" id="toVal">選擇到達站</span></div>
-        </div>
-        <button class="swap" id="swapBtn" aria-label="對調出發與到達"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M7 4 3.5 7.5M7 4l3.5 3.5M17 20V4m0 16-3.5-3.5M17 20l3.5-3.5"/></svg></button>
+    <div class="sub on" id="s-search">
+      <div class="form">
+        <div class="fld" data-pick="from"><div class="lb">出發</div><div class="v ph" id="fromVal"><span class="t">選擇車站</span></div></div>
+        <div class="mid"><span class="hint" id="midHint">紅線・橘線 全 38 站</span><button class="rbtn" id="swapBtn" aria-label="對調"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20V5M8 5 4.5 8.5M8 5l3.5 3.5M16 4v15m0 0-3.5-3.5M16 19l3.5-3.5"/></svg></button></div>
+        <div class="fld" data-pick="to"><div class="lb">到達</div><div class="v ph" id="toVal"><span class="t">選擇車站</span></div></div>
       </div>
-      <div class="when">
-        <input type="date" id="dateIn" aria-label="日期">
-        <input type="time" id="timeIn" aria-label="時間">
-        <button class="nowbtn" id="nowBtn">現在</button>
-        <div class="seg" id="modeSeg">
-          <button data-m="dep" class="on">出發</button><button data-m="arr">抵達</button><button data-m="first">首班</button><button data-m="last">末班</button>
+      <div class="datebar" id="dateBar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 6v6h4.5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span class="k">日期時間</span><span class="w" id="whenTxt">現在時刻</span></div>
+      <div class="cond">
+        <div class="ct">搜尋條件設定</div>
+        <div class="row">
+          <button id="cXfer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="4.5" r="2"/><path d="M12 7v6l-3 7M12 13l3 7M8 10h8"/></svg><span>轉乘一般</span></button>
+          <button id="cDay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 9.5h16M8.5 3v4M15.5 3v4"/></svg><span>日型自動</span></button>
+          <button id="cFare" class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M14 10h4M14 14h3"/><rect x="6" y="9" width="5" height="6" rx="1" fill="currentColor"/></svg><span>單程票／普卡</span></button>
+          <button id="cCount"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>顯示 5 班</span></button>
         </div>
       </div>
-      <button class="go" id="goBtn">搜尋路線</button>
+      <button class="search" id="goBtn">搜尋</button>
+      <div id="results"></div>
     </div>
-    <div id="results"></div>
-    <div id="histWrap"></div>
+    <div class="sub" id="s-fav"></div>
+    <div class="sub" id="s-hist"></div>
   </section>
 
   <!-- 時刻表 -->
   <section class="tab" id="tab-tt">
-    <div class="card" id="ttCard">
-      <div class="stpick" id="ttPick"><span class="code R" id="ttCode">R10</span><span class="val" id="ttName">美麗島</span><span class="chev">更換 ›</span></div>
-      <div class="dirtabs" id="ttDirs"></div>
-      <div class="next" id="ttNext"></div>
-      <div class="daysel"><div class="seg" id="ttDaySeg"></div></div>
-      <table class="ttable" id="ttTable"></table>
-      <div class="note">點時刻可看這班車到各站的預估時間。時刻為官方表定發車時間，請提前 2～3 分鐘進站。</div>
-    </div>
+    <div class="ttsel" id="ttPick"><div class="lb">車站</div><div class="v" id="ttName"></div></div>
+    <div id="ttBody"></div>
   </section>
 
   <!-- 路線圖 -->
   <section class="tab" id="tab-map">
-    <div class="card lmap" id="mapR" style="--c:var(--R)"></div>
-    <div class="card lmap" id="mapO" style="--c:var(--O)"></div>
-    <div class="foot" id="foot"></div>
+    <div class="lmap" id="mapR" style="--c:var(--R)"></div>
+    <div class="lmap" id="mapO" style="--c:var(--O)"></div>
   </section>
+
+  <!-- 營運資訊 -->
+  <section class="tab" id="tab-info"><div id="infoPage"></div></section>
 </main>
 
-<nav class="bottom">
-  <button data-tab="search" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H15a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h6.5"/></svg>路線搜尋</button>
-  <button data-tab="tt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>時刻表</button>
-  <button data-tab="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>路線圖</button>
-</nav>
+<nav class="bottom"><div class="wrap">
+  <button data-tab="search" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 10h14M9 21l1.5-4M15 21l-1.5-4"/></svg>乘車查詢</button>
+  <button data-tab="tt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="13" height="17" rx="1.5"/><path d="M7.5 8h6M7.5 12h4"/><circle cx="17" cy="17" r="4.5" fill="#fff"/><path d="M17 15v2.2l1.4 1"/></svg>時刻表</button>
+  <button data-tab="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>路線圖</button>
+  <button data-tab="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 11v5M12 8v.5"/></svg>營運資訊</button>
+</div></nav>
 
 <div class="sheet" id="pickSheet"><div class="box">
   <div class="bh"><h3 id="pickTitle">選擇車站</h3><button class="x" data-close>關閉</button></div>
-  <input class="q" id="pickQ" placeholder="輸入站名或代碼，例如：左營、R16" autocomplete="off">
-  <div class="bd2 plist" id="pickList"></div>
+  <input class="q" id="pickQ" placeholder="輸入站名或代碼（例：左營、R16）" autocomplete="off">
+  <div class="body list" id="pickList"></div>
+</div></div>
+
+<div class="sheet" id="whenSheet"><div class="box">
+  <div class="bh"><h3>日期時間設定</h3><button class="x" data-close>關閉</button></div>
+  <div class="body"><div class="wf">
+    <div class="r"><input type="date" id="dateIn"><input type="time" id="timeIn"></div>
+    <div class="seg" id="modeSeg"><button data-m="dep" class="on">出發</button><button data-m="arr">抵達</button><button data-m="first">首班</button><button data-m="last">末班</button></div>
+    <div class="r" style="margin-top:14px;justify-content:space-between"><button class="nowb" id="nowBtn">設為現在時刻</button><span id="whenDay" style="font-size:13px;color:var(--sub)"></span></div>
+    <button class="okb" id="whenOk">確定</button>
+  </div></div>
 </div></div>
 
 <div class="sheet" id="infoSheet"><div class="box">
   <div class="bh"><h3 id="infoTitle"></h3><button class="x" data-close>關閉</button></div>
-  <div class="bd2" id="infoBody"></div>
+  <div class="body" id="infoBody"></div>
 </div></div>
 
 <div class="toast" id="toast"></div>
@@ -230,83 +280,66 @@ nav.bottom button.on{color:var(--accent);font-weight:700}
 "use strict";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const XFER = 3;                      // 美麗島轉乘預留分鐘
 const DAYNAME = {weekday:"平常日", preholiday:"假日前一日", saturday:"週六", sunday:"週日"};
 const DAYKEYS = ["weekday","preholiday","saturday","sunday"];
-let D;                               // 官方資料
-let LINE_OF = {};                    // 站 → [線]
-let st = {from:null, to:null, mode:"dep", dayOverride:null};
+const WK = "日一二三四五六";
+let D, LINE_OF = {};
+const store = { get(k,d){ try{ return JSON.parse(localStorage.getItem("krtc_"+k)) ?? d; }catch{ return d; } }, set(k,v){ localStorage.setItem("krtc_"+k, JSON.stringify(v)); } };
+let st = {from:null, to:null, mode:"dep", useNow:true, dayOverride:null, xfer:store.get("xfer",3), count:store.get("count",5)};
 let tt = {code:"R10", dir:null, day:null};
 
 const pad = n => String(n).padStart(2,"0");
 const fmt = m => { m = Math.round(m); return pad(Math.floor(m/60)%24) + ":" + pad(m%60); };
 const nm = c => D.stations[c].name;
 const lineColor = L => L==="R" ? "var(--R)" : "var(--O)";
-function codeBadge(c){ const cls = LINE_OF[c].length>1 ? "X" : LINE_OF[c][0]; const label = c==="R10" ? "R10/O5" : c; return `<span class="code ${cls}">${label}</span>`; }
+function codeBadge(c){ const cls = LINE_OF[c].length>1 ? "X" : LINE_OF[c][0]; return `<span class="code ${cls}">${c==="R10"?"R10/O5":c}</span>`; }
 function toast(t){ const e=$("#toast"); e.textContent=t; e.classList.add("on"); clearTimeout(toast.h); toast.h=setTimeout(()=>e.classList.remove("on"),1800); }
-const store = { get(k,d){ try{ return JSON.parse(localStorage.getItem("krtc_"+k)) ?? d; }catch{ return d; } }, set(k,v){ localStorage.setItem("krtc_"+k, JSON.stringify(v)); } };
 
-// ── 日型與時間（凌晨 0~2 點算前一天的營運日，時間加 24 小時） ──
-function autoDayType(date){ const w = date.getDay(); return w===0?"sunday": w===6?"saturday": w===5?"preholiday":"weekday"; }
+// ── 日型與時間（凌晨 0~2 點算前一天的營運日，分鐘加 1440） ──
+function autoDayType(dt){ const w = dt.getDay(); return w===0?"sunday": w===6?"saturday": w===5?"preholiday":"weekday"; }
 function serviceOf(dateStr, timeStr){
   const [y,mo,d] = dateStr.split("-").map(Number); const [h,mi] = timeStr.split(":").map(Number);
   let dt = new Date(y, mo-1, d); let m = h*60+mi;
   if (h < 2){ dt = new Date(y, mo-1, d-1); m += 1440; }
   return {day: st.dayOverride || autoDayType(dt), min: m};
 }
-function nowService(){ const n=new Date(); return serviceOf(`${n.getFullYear()}-${pad(n.getMonth()+1)}-${pad(n.getDate())}`, `${pad(n.getHours())}:${pad(n.getMinutes())}`); }
+const ymd = n => `${n.getFullYear()}-${pad(n.getMonth()+1)}-${pad(n.getDate())}`;
+const hm = n => `${pad(n.getHours())}:${pad(n.getMinutes())}`;
+function nowService(){ const n=new Date(); return serviceOf(ymd(n), hm(n)); }
 
 // ── 行車計算 ──
 function dirOf(L, a, b){ const s=D.lines[L].stations; return s.indexOf(b) > s.indexOf(a) ? D.lines[L].up : D.lines[L].down; }
 function deps(code, day, dir){ return (D.timetable[code][day]||{})[dir] || []; }
-// 同一班車：在 a 站 t 分發車，推算到 b 站的時間（優先對上 b 站時刻表上最接近的那班）
-function estAt(a, t, b, dir, day){
+function estAt(a, t, b, dir, day){   // 同一班車：a 站 t 分發車 → 推算 b 站時間（優先對上 b 站時刻表最接近的那班）
   const exp = t + D.run[dir][b] - D.run[dir][a];
-  const list = deps(b, day, dir);
   let best = null, bd = 9;
-  for (const v of list){ const d = Math.abs(v-exp); if (d < bd){ bd = d; best = v; } if (v > exp+3) break; }
+  for (const v of deps(b, day, dir)){ const d = Math.abs(v-exp); if (d < bd){ bd = d; best = v; } if (v > exp+3) break; }
   return bd <= 1.5 ? best : exp;
 }
 function stopsBetween(L, a, b){ const s=D.lines[L].stations; const i=s.indexOf(a), j=s.indexOf(b); return i<j ? s.slice(i,j+1) : s.slice(j,i+1).reverse(); }
 function commonLine(a,b){ return LINE_OF[a].find(L => LINE_OF[b].includes(L)); }
-
-function legFrom(L, a, b, t, day){
-  const dir = dirOf(L,a,b);
-  return {L, dir, from:a, to:b, dep:t, arr:estAt(a,t,b,dir,day), stops:stopsBetween(L,a,b)};
-}
-function plan(a, b, depT, day){              // 在 depT 之後最早出發的一條路線
+function legFrom(L, a, b, t, day){ const dir = dirOf(L,a,b); return {L, dir, from:a, to:b, dep:t, arr:estAt(a,t,b,dir,day), stops:stopsBetween(L,a,b)}; }
+function plan(a, b, depT, day){
   const L = commonLine(a,b);
-  if (L){
-    const dir = dirOf(L,a,b); const t = deps(a,day,dir).find(x => x >= depT);
-    return t==null ? null : [legFrom(L,a,b,t,day)];
-  }
+  if (L){ const dir = dirOf(L,a,b); const t = deps(a,day,dir).find(x => x >= depT); return t==null ? null : [legFrom(L,a,b,t,day)]; }
   const La = LINE_OF[a][0], Lb = LINE_OF[b][0], X = "R10";
-  const d1 = dirOf(La,a,X); const t1 = deps(a,day,d1).find(x => x >= depT); if (t1==null) return null;
+  const t1 = deps(a,day,dirOf(La,a,X)).find(x => x >= depT); if (t1==null) return null;
   const l1 = legFrom(La,a,X,t1,day);
-  const d2 = dirOf(Lb,X,b); const t2 = deps(X,day,d2).find(x => x >= l1.arr + XFER); if (t2==null) return null;
+  const t2 = deps(X,day,dirOf(Lb,X,b)).find(x => x >= l1.arr + st.xfer); if (t2==null) return null;
   return [l1, legFrom(Lb,X,b,t2,day)];
 }
-function firstDepOptions(a, b, day){         // 出發站可搭的所有發車時刻（第一段）
-  const L = commonLine(a,b) || LINE_OF[a][0];
-  const tgt = commonLine(a,b) ? b : "R10";
-  return deps(a, day, dirOf(L,a,tgt));
-}
-function search(a, b, mode, tmin, day, n=5){
-  const opts = firstDepOptions(a,b,day);
-  const out = []; const seen = new Set();
+function firstDeps(a, b, day){ const L = commonLine(a,b) || LINE_OF[a][0]; return deps(a, day, dirOf(L, a, commonLine(a,b) ? b : "R10")); }
+function search(a, b, mode, tmin, day, n){
+  const opts = firstDeps(a,b,day), out = [], seen = new Set();
   const push = r => { if (!r) return; const k = r.map(l=>l.dep).join("-"); if (!seen.has(k)){ seen.add(k); out.push(r); } };
   if (mode==="dep" || mode==="first"){
     const start = mode==="first" ? 0 : tmin;
     for (const t of opts){ if (t < start) continue; push(plan(a,b,t,day)); if (out.length>=n) break; }
-  } else {                                    // 抵達 / 末班：往回找「到得了」的最晚幾班
+  } else {
     const limit = mode==="last" ? 99999 : tmin;
     for (let i=opts.length-1; i>=0 && out.length<n; i--){
       const r = plan(a,b,opts[i],day);
-      if (r && r[r.length-1].arr <= limit){
-        // 同一個抵達時間只留最晚出發的
-        if (out.some(x => x[x.length-1].arr === r[r.length-1].arr)) continue;
-        push(r);
-      }
+      if (r && r[r.length-1].arr <= limit && !out.some(x => x[x.length-1].arr === r[r.length-1].arr)) push(r);
     }
     out.reverse();
   }
@@ -314,228 +347,273 @@ function search(a, b, mode, tmin, day, n=5){
 }
 const fareOf = (a,b) => (D.fare[a]||{})[b] || [null,null];
 
-// ── 路線搜尋 UI ──
+// ── 乘車查詢 ──
 function setStation(which, code){
   st[which] = code; store.set(which, code);
   const el = $(which==="from" ? "#fromVal" : "#toVal");
-  el.innerHTML = code ? `${codeBadge(code)} ${nm(code)}` : (which==="from"?"選擇出發站":"選擇到達站");
+  el.innerHTML = code ? `${codeBadge(code)}<span class="t">${nm(code)}</span>` : `<span class="t">選擇車站</span>`;
   el.classList.toggle("ph", !code);
   if (code){ const r = store.get("recent", []).filter(x=>x!==code); r.unshift(code); store.set("recent", r.slice(0,8)); }
 }
-function setNow(){ const n=new Date(); $("#dateIn").value=`${n.getFullYear()}-${pad(n.getMonth()+1)}-${pad(n.getDate())}`; $("#timeIn").value=`${pad(n.getHours())}:${pad(n.getMinutes())}`; }
-function updateDayChip(){
-  const s = serviceOf($("#dateIn").value || "2026-01-01", $("#timeIn").value || "12:00");
-  $("#dayChip").textContent = DAYNAME[s.day] + (st.dayOverride ? "（手動）" : "");
+function curWhen(){ if (st.useNow){ const n=new Date(); return {date:ymd(n), time:hm(n)}; } return {date:$("#dateIn").value, time:$("#timeIn").value}; }
+function updateWhenTxt(){
+  const modeTxt = {dep:"出發", arr:"抵達", first:"首班", last:"末班"}[st.mode];
+  if (st.useNow && st.mode==="dep"){ $("#whenTxt").textContent = "現在時刻"; return; }
+  const w = curWhen(); const d = new Date(w.date);
+  const dtxt = `${d.getMonth()+1}/${d.getDate()}(${WK[d.getDay()]})`;
+  $("#whenTxt").textContent = st.mode==="first"||st.mode==="last" ? `${dtxt} ${modeTxt}` : `${dtxt} ${w.time} ${modeTxt}`;
 }
-function doSearch(save=true){
-  const a=st.from, b=st.to;
-  if (!a || !b){ toast("請先選擇出發站和到達站"); return; }
-  if (a===b){ toast("出發站和到達站相同"); return; }
-  const s = serviceOf($("#dateIn").value, $("#timeIn").value);
-  lastQuery = {a,b,mode:st.mode,min:s.min,day:s.day};
-  renderResults(search(a,b,st.mode,s.min,s.day));
-  if (save){ const h = store.get("hist",[]).filter(x=>!(x[0]===a&&x[1]===b)); h.unshift([a,b]); store.set("hist", h.slice(0,6)); renderHist(); }
+function updateConds(){
+  const b = (id, txt, act) => { $(id+" span").textContent = txt; $(id).classList.toggle("act", act); };
+  b("#cXfer", st.xfer>3 ? "轉乘寬裕" : "轉乘一般", st.xfer>3);
+  b("#cDay", st.dayOverride ? DAYNAME[st.dayOverride] : "日型自動", !!st.dayOverride);
+  b("#cCount", `顯示 ${st.count} 班`, st.count>5);
 }
 let lastQuery = null, lastRoutes = [];
+function doSearch(save=true){
+  const a=st.from, b=st.to;
+  if (!a || !b){ toast("請選擇出發站和到達站"); return; }
+  if (a===b){ toast("出發站和到達站相同"); return; }
+  const w = curWhen(); const s = serviceOf(w.date, w.time);
+  lastQuery = {a,b,mode:st.mode,min:s.min,day:s.day};
+  renderResults(search(a,b,st.mode,s.min,s.day,st.count));
+  if (save){
+    const h = store.get("hist",[]).filter(x=>!(x[0]===a&&x[1]===b)); h.unshift([a,b,Date.now()]); store.set("hist", h.slice(0,20));
+  }
+  setTimeout(()=>$("#results").scrollIntoView({behavior:"smooth", block:"start"}), 30);
+}
 function renderResults(routes){
   lastRoutes = routes;
   const q = lastQuery, box = $("#results");
-  if (!routes.length){ box.innerHTML = `<div class="card empty">這個時間找不到可搭的班車。<br>可能已過末班車，試試「首班」或改時間。</div>`; return; }
-  const [ft, fp] = fareOf(q.a,q.b);
+  if (!routes.length){ box.innerHTML = `<div class="empty" style="background:#fff">這個時間找不到可搭的班車。<br>可能已過末班車，試試「首班」或改時間。</div>`; return; }
+  const [, fp] = fareOf(q.a,q.b);
   const minDur = Math.min(...routes.map(r => r[r.length-1].arr - r[0].dep));
   const modeTxt = {dep:"出發", arr:"抵達", first:"首班", last:"末班"}[q.mode];
-  let h = `<div class="res-head"><span class="t">${nm(q.a)} → ${nm(q.b)}</span><span class="s">${DAYNAME[q.day]}・${q.mode==="first"||q.mode==="last"?modeTxt:fmt(q.min)+" "+modeTxt}</span></div>`;
+  let h = `<div class="rh"><b>${nm(q.a)} → ${nm(q.b)}</b><span>${DAYNAME[q.day]}・${q.mode==="first"||q.mode==="last"?modeTxt:fmt(q.min)+" "+modeTxt}</span></div><div class="rlist">`;
   routes.forEach((r,i) => {
     const dep=r[0].dep, arr=r[r.length-1].arr, dur=arr-dep;
-    const total = r.reduce((s,l)=>s+(l.arr-l.dep),0) || 1;
-    h += `<div class="card route" data-i="${i}">
-      ${dur===minDur && routes.length>1 ? '<span class="tag">最快</span>' : ''}
-      <div class="tm">${fmt(dep)}<span class="ar">→</span>${fmt(arr)}</div>
-      <div class="meta"><span><b>${Math.round(dur)}</b> 分</span><span>轉乘 <b>${r.length-1}</b> 次</span>${fp?`<span>單程票 <b>NT$${fp}</b></span>`:""}</div>
-      <div class="bars">${r.map(l=>`<span class="bar" style="flex:${(l.arr-l.dep)/total};background:${lineColor(l.L)}"></span>`).join('<span style="width:10px;border-top:2px dotted #9aa3b5"></span>')}</div>
-    </div>`;
+    h += `<div class="ritem" data-i="${i}"><span class="no">${i+1}</span><div class="main">
+      <div class="tm">${fmt(dep)}<small>→</small>${fmt(arr)}</div>
+      <div class="meta"><b>${Math.round(dur)}分</b>　轉乘 <b>${r.length-1}</b> 次　${fp?`<b>${fp}</b> 元`:""}</div>
+      <div class="bdg">${dur===minDur&&routes.length>1?'<span class="bd fast">快</span>':""}${r.length===1?'<span class="bd xf0">直達</span>':""}${r.map(l=>`<span class="lchip" style="background:${lineColor(l.L)}">${D.lines[l.L].name}</span>`).join("")}</div>
+    </div><span class="arr">›</span></div>`;
   });
-  h += `<div class="more"><button id="earlier">‹ 更早的班次</button><button id="later">更晚的班次 ›</button></div>`;
+  h += `</div><div class="pager"><button id="earlier">‹ 前一批</button><button id="later">後一批 ›</button></div>`;
   box.innerHTML = h;
-  $$("#results .route").forEach(e => e.onclick = () => showDetail(lastRoutes[+e.dataset.i]));
+  $$("#results .ritem").forEach(e => e.onclick = () => showDetail(lastRoutes[+e.dataset.i]));
   $("#earlier").onclick = () => shift(-1); $("#later").onclick = () => shift(1);
 }
 function shift(dir){
   const q = lastQuery; if (!q || !lastRoutes.length) return;
   if (dir > 0){ q.mode="dep"; q.min = lastRoutes[lastRoutes.length-1][0].dep + 1; }
   else { q.mode="arr"; q.min = lastRoutes[0][lastRoutes[0].length-1].arr - 1; }
-  const r = search(q.a,q.b,q.mode,q.min,q.day);
+  const r = search(q.a,q.b,q.mode,q.min,q.day,st.count);
   if (!r.length){ toast(dir>0?"沒有更晚的班次了":"沒有更早的班次了"); return; }
   renderResults(r);
 }
-
-// 路線詳細：時間軸＋各站預估到達
 function legHTML(l, day, idx){
-  const c = lineColor(l.L);
-  const mids = l.stops.slice(1,-1);
-  const midHTML = mids.map(s => `<div class="st" style="--c:${c}"><span class="time est">${fmt(estAt(l.from,l.dep,s,l.dir,day))}</span><span class="dot"><i class="s"></i></span><span class="nm">${nm(s)}</span></div>`).join("");
+  const c = lineColor(l.L), mids = l.stops.slice(1,-1);
   return `
     <div class="st" style="--c:${c}"><span class="time">${fmt(l.dep)}</span><span class="dot"><i></i></span><span class="nm">${codeBadge(l.from)}<b>${nm(l.from)}</b></span></div>
-    <div class="seg-line" style="--c:${c}"><span class="time"></span><span class="dot"></span><div class="info">
-      <div class="ln">${D.lines[l.L].name}　${l.dir}</div>
-      <div class="sub">${mids.length+1} 站・約 ${Math.round(l.arr-l.dep)} 分</div>
-      ${mids.length?`<button class="toggle" data-t="m${idx}">顯示途經 ${mids.length} 站的預估到達 ▾</button>`:""}
+    <div class="sl" style="--c:${c}"><span class="time"></span><span class="dot"></span><div class="info">
+      <div class="ln">${D.lines[l.L].name}　${l.dir}</div><div class="s2">${mids.length+1} 站・約 ${Math.round(l.arr-l.dep)} 分</div>
+      ${mids.length?`<button class="toggle" data-t="m${idx}">各站預估到達（${mids.length} 站）▾</button>`:""}
     </div></div>
-    <div class="mids" id="m${idx}">${midHTML}</div>
+    <div class="mids" id="m${idx}">${mids.map(s => `<div class="st" style="--c:${c}"><span class="time est">${fmt(estAt(l.from,l.dep,s,l.dir,day))}</span><span class="dot"><i class="s"></i></span><span class="nm">${nm(s)}</span></div>`).join("")}</div>
     <div class="st" style="--c:${c}"><span class="time">${fmt(l.arr)}</span><span class="dot"><i></i></span><span class="nm">${codeBadge(l.to)}<b>${nm(l.to)}</b></span></div>`;
 }
 function showDetail(r){
-  const q = lastQuery, day = q.day;
-  const dep=r[0].dep, arr=r[r.length-1].arr; const [, fp] = fareOf(q.a,q.b);
-  let h = `<div class="card detail"><div class="tl">`;
+  const q = lastQuery, dep=r[0].dep, arr=r[r.length-1].arr, [, fp] = fareOf(q.a,q.b);
+  let h = `<div class="tl">`;
   r.forEach((l,i) => {
-    h += legHTML(l, day, i);
-    if (i < r.length-1){ const wait = r[i+1].dep - l.arr; h += `<div class="xfer"><span class="time"></span><span class="dot"></span><div class="info">在美麗島站轉乘 ${D.lines[r[i+1].L].name}・步行＋候車 ${Math.round(wait)} 分</div></div>`; }
+    h += legHTML(l, q.day, i);
+    if (i < r.length-1) h += `<div class="xf"><span class="time"></span><span class="dot"></span><div class="info">美麗島站 轉乘${D.lines[r[i+1].L].name}・步行＋候車 ${Math.round(r[i+1].dep - l.arr)} 分</div></div>`;
   });
-  h += `</div><div class="sum"><div><b>${Math.round(arr-dep)} 分</b>所需時間</div><div><b>${r.length-1} 次</b>轉乘</div><div><b>${fp?"NT$"+fp:"—"}</b>單程票</div></div></div>
+  const isFav = store.get("fav",[]).some(x => x[0]===q.a && x[1]===q.b);
+  h += `</div><div class="sum"><div><b>${Math.round(arr-dep)} 分</b>所需時間</div><div><b>${r.length-1} 次</b>轉乘</div><div><b>${fp?fp+" 元":"—"}</b>單程票／普卡</div></div>
+    <button class="favbtn ${isFav?"on":""}" id="favBtn">${isFav?"★ 已加入我的路線":"☆ 加入我的路線"}</button>
     <div class="note">各站時間為依官方時刻表推算的預估到達時間，實際以現場為準。</div>`;
   openInfo(`${fmt(dep)} ${nm(q.a)} → ${fmt(arr)} ${nm(q.b)}`, h);
+  $("#favBtn").onclick = () => {
+    let f = store.get("fav",[]); const has = f.some(x => x[0]===q.a && x[1]===q.b);
+    f = has ? f.filter(x => !(x[0]===q.a && x[1]===q.b)) : [[q.a,q.b], ...f];
+    store.set("fav", f); $("#favBtn").classList.toggle("on", !has);
+    $("#favBtn").textContent = !has ? "★ 已加入我的路線" : "☆ 加入我的路線"; toast(!has ? "已加入我的路線" : "已從我的路線移除");
+  };
+}
+function runPair(a,b){ setStation("from",a); setStation("to",b); st.useNow=true; st.mode="dep"; syncMode(); updateWhenTxt(); showSub("s-search"); doSearch(false); }
+function renderFav(){
+  const f = store.get("fav",[]).filter(x => D.stations[x[0]] && D.stations[x[1]]);
+  $("#s-fav").innerHTML = f.length ? `<div class="gt">點一下就用現在時刻搜尋</div><div class="list">${f.map((x,i)=>`<div class="it" data-i="${i}">★ ${nm(x[0])} → ${nm(x[1])}<button class="x" data-del="${i}">移除</button></div>`).join("")}</div>`
+    : `<div class="empty">還沒有常用路線。<br>在搜尋結果的詳細頁按「☆ 加入我的路線」，<br>以後一點就能查。</div>`;
+  $$("#s-fav .it").forEach(e => e.onclick = ev => { if (ev.target.dataset.del!=null){ ev.stopPropagation(); f.splice(+ev.target.dataset.del,1); store.set("fav",f); renderFav(); return; } const x=f[+e.dataset.i]; runPair(x[0],x[1]); });
 }
 function renderHist(){
-  const h = store.get("hist", []).filter(x => D.stations[x[0]] && D.stations[x[1]]);
-  $("#histWrap").innerHTML = h.length ? `<div class="sec-t">最近搜尋</div><div class="hist">${h.map((x,i)=>`<button data-i="${i}">${nm(x[0])} → ${nm(x[1])}</button>`).join("")}</div>` : "";
-  $$("#histWrap .hist button").forEach(b => b.onclick = () => { const x=h[+b.dataset.i]; setStation("from",x[0]); setStation("to",x[1]); setNow(); st.mode="dep"; syncMode(); updateDayChip(); doSearch(false); });
+  const h = store.get("hist",[]).filter(x => D.stations[x[0]] && D.stations[x[1]]);
+  const ago = t => { if (!t) return ""; const d = new Date(t); return `${d.getMonth()+1}/${d.getDate()} ${hm(d)}`; };
+  $("#s-hist").innerHTML = h.length ? `<div class="list" style="margin-top:10px">${h.map((x,i)=>`<div class="it" data-i="${i}">${nm(x[0])} → ${nm(x[1])}<span class="when">${ago(x[2])}</span></div>`).join("")}</div><button class="clr" id="clrHist">清除搜尋紀錄</button>`
+    : `<div class="empty">還沒有搜尋紀錄。</div>`;
+  $$("#s-hist .it").forEach(e => e.onclick = () => { const x=h[+e.dataset.i]; runPair(x[0],x[1]); });
+  if ($("#clrHist")) $("#clrHist").onclick = () => { store.set("hist",[]); renderHist(); };
+}
+function showSub(id){
+  $$("#subtabs button").forEach(b => b.classList.toggle("on", b.dataset.s===id));
+  $$("#tab-search .sub").forEach(s => s.classList.toggle("on", s.id===id));
+  if (id==="s-fav") renderFav(); if (id==="s-hist") renderHist();
 }
 function syncMode(){ $$("#modeSeg button").forEach(b => b.classList.toggle("on", b.dataset.m===st.mode)); }
 
-// ── 時刻表 UI ──
+// ── 時刻表 ──
 function ttDirsFor(code){ return Object.keys(D.timetable[code].weekday).filter(k => D.timetable[code].weekday[k].length); }
-function ttDirColor(dir){ return [D.lines.R.up, D.lines.R.down].includes(dir) ? "var(--R)" : "var(--O)"; }
+function dirColor(dir){ return [D.lines.R.up, D.lines.R.down].includes(dir) ? "var(--R)" : "var(--O)"; }
 function renderTT(){
   const code = tt.code, dirs = ttDirsFor(code);
   if (!dirs.includes(tt.dir)) tt.dir = dirs[0];
-  const ns = nowService();
-  if (!tt.day) tt.day = ns.day;
-  $("#ttCode").outerHTML = `<span id="ttCode">${codeBadge(code)}</span>`;
-  $("#ttName").textContent = nm(code);
-  const c = ttDirColor(tt.dir); $("#ttCard").style.setProperty("--c", c);
-  $("#ttDirs").innerHTML = dirs.map(d => `<button data-d="${d}" class="${d===tt.dir?"on":""}" style="--c:${ttDirColor(d)}">${d}</button>`).join("");
-  $$("#ttDirs button").forEach(b => b.onclick = () => { tt.dir=b.dataset.d; store.set("ttdir", tt.dir); renderTT(); });
-  $("#ttDaySeg").innerHTML = DAYKEYS.map(k => `<button data-k="${k}" class="${k===tt.day?"on":""}">${DAYNAME[k]}</button>`).join("");
-  $$("#ttDaySeg button").forEach(b => b.onclick = () => { tt.day=b.dataset.k; renderTT(); });
-  const list = deps(code, tt.day, tt.dir);
-  const isToday = tt.day === ns.day, now = ns.min;
-  const nextIdx = isToday ? list.findIndex(x => x >= now) : -1;
-  // 下一班
+  const ns = nowService(); if (!tt.day) tt.day = ns.day;
+  $("#ttName").innerHTML = `${codeBadge(code)}${nm(code)}`;
+  const list = deps(code, tt.day, tt.dir), isToday = tt.day===ns.day, now = ns.min;
+  const ni = isToday ? list.findIndex(x => x >= now) : -1;
+  let nx;
   if (isToday){
-    const n1 = list[nextIdx], n2 = list[nextIdx+1];
-    $("#ttNext").innerHTML = n1==null ? `<div class="n1"><small>今天的班次已結束</small><div class="mid">明天首班 ${fmt(list[0])}</div></div>`
-      : `<div class="n1" data-t="${n1}"><small>下一班</small><div class="big">${fmt(n1)}</div><div class="cd">${n1-now<=0?"即將進站":"還有 "+(n1-now)+" 分"}</div></div>`
-      + (n2!=null?`<div class="n2" data-t="${n2}"><small>再下一班</small><div class="mid">${fmt(n2)}</div><div class="cd" style="color:var(--sub)">${n2-now} 分後</div></div>`:"");
-  } else $("#ttNext").innerHTML = `<div class="n1"><small>${DAYNAME[tt.day]}時刻表</small><div class="mid">首班 ${fmt(list[0])}・末班 ${fmt(list[list.length-1])}</div></div>`;
-  $$("#ttNext [data-t]").forEach(e => e.onclick = () => showTrain(code, +e.dataset.t, tt.dir, tt.day));
-  // 時刻表格
+    const n1 = list[ni], n2 = list[ni+1];
+    nx = n1==null ? `<div><small>今天的班次已結束</small><div class="md">首班 ${fmt(list[0])}</div></div>`
+      : `<div data-t="${n1}"><small>下一班</small><div class="big">${fmt(n1)}</div><div class="cd">${n1-now<=0?"即將進站":"還有 "+(n1-now)+" 分"}</div></div>` + (n2!=null?`<div data-t="${n2}"><small>再下一班</small><div class="md">${fmt(n2)}</div><div class="cd" style="color:var(--sub)">${n2-now} 分後</div></div>`:"");
+  } else nx = `<div><small>${DAYNAME[tt.day]}</small><div class="md">首班 ${fmt(list[0])}・末班 ${fmt(list[list.length-1])}</div></div>`;
   const byH = {}; list.forEach((t,i) => (byH[Math.floor(t/60)] ??= []).push([t,i]));
-  const curH = nextIdx>=0 ? Math.floor(list[nextIdx]/60) : -1;
-  $("#ttTable").innerHTML = Object.keys(byH).map(Number).sort((a,b)=>a-b).map(H => `<tr><td class="h ${H===curH?"cur":""}">${H%24}</td><td>${byH[H].map(([t,i]) => `<span class="m ${isToday&&t<now?"past":""} ${i===nextIdx?"nx":""}" data-t="${t}">${pad(t%60)}</span>`).join("")}</td></tr>`).join("");
-  $$("#ttTable .m").forEach(e => e.onclick = () => showTrain(code, +e.dataset.t, tt.dir, tt.day));
+  const curH = ni>=0 ? Math.floor(list[ni]/60) : -1;
+  $("#ttBody").innerHTML = `<div style="--c:${dirColor(tt.dir)}">
+    <div class="dirs">${dirs.map(d => `<button data-d="${d}" class="${d===tt.dir?"on":""}" style="--c:${dirColor(d)}">${d}</button>`).join("")}</div>
+    <div class="days">${DAYKEYS.map(k => `<button data-k="${k}" class="${k===tt.day?"on":""}">${DAYNAME[k]}</button>`).join("")}</div>
+    <div class="nxt">${nx}</div>
+    <table class="ttb">${Object.keys(byH).map(Number).sort((a,b)=>a-b).map(H => `<tr><td class="h ${H===curH?"cur":""}">${H%24}</td><td>${byH[H].map(([t,i]) => `<span class="m ${isToday&&t<now?"past":""} ${i===ni?"nx":""}" data-t="${t}">${pad(t%60)}</span>`).join("")}</td></tr>`).join("")}</table>
+    <div class="note">點時刻可看這班車到各站的預估時間。時刻為官方表定發車時間，請提前 2～3 分鐘進站。</div></div>`;
+  $$("#ttBody .dirs button").forEach(b => b.onclick = () => { tt.dir=b.dataset.d; store.set("ttdir", tt.dir); renderTT(); });
+  $$("#ttBody .days button").forEach(b => b.onclick = () => { tt.day=b.dataset.k; renderTT(); });
+  $$("#ttBody [data-t]").forEach(e => e.onclick = () => showTrain(code, +e.dataset.t, tt.dir, tt.day));
 }
-// 某班車到各站的預估時間
 function showTrain(code, t, dir, day){
   const L = Object.keys(D.lines).find(k => [D.lines[k].up, D.lines[k].down].includes(dir));
   const seq = dir===D.lines[L].up ? D.lines[L].stations : [...D.lines[L].stations].reverse();
   const c = lineColor(L), i0 = seq.indexOf(code);
-  let h = `<div class="card detail"><div class="tl">`;
+  let h = `<div class="tl">`;
   seq.forEach((s,i) => {
-    const before = i < i0;
-    const tm = before ? null : (i===i0 ? t : estAt(code,t,s,dir,day));
-    const big = i===i0 || i===seq.length-1;
-    h += `<div class="st" style="--c:${c};${before?"opacity:.35":""}"><span class="time ${big?"":"est"}">${tm==null?"":fmt(tm)}</span><span class="dot"><i class="${big?"":"s"}"></i></span><span class="nm">${big?codeBadge(s)+"<b>"+nm(s)+"</b>":nm(s)}${s==="R10"&&i>i0?' <span style="font-size:12px;color:var(--sub)">（可轉乘'+(L==="R"?"橘線":"紅線")+'）</span>':""}</span></div>`;
-    if (i < seq.length-1) h += `<div class="seg-line" style="--c:${c};${before?"opacity:.35":""}"><span class="time"></span><span class="dot"></span><div class="info" style="padding:2px 0"></div></div>`;
+    const before = i < i0, tm = before ? null : (i===i0 ? t : estAt(code,t,s,dir,day)), big = i===i0 || i===seq.length-1;
+    h += `<div class="st" style="--c:${c};${before?"opacity:.35":""}"><span class="time ${big?"":"est"}">${tm==null?"":fmt(tm)}</span><span class="dot"><i class="${big?"":"s"}"></i></span><span class="nm">${big?codeBadge(s)+"<b>"+nm(s)+"</b>":nm(s)}${s==="R10"&&i>i0?` <small style="color:var(--sub)">（可轉乘${L==="R"?"橘線":"紅線"}）</small>`:""}</span></div>`;
+    if (i < seq.length-1) h += `<div class="sl" style="--c:${c};${before?"opacity:.35":""}"><span class="time"></span><span class="dot"></span><div class="info" style="padding:2px 0"></div></div>`;
   });
-  h += `</div></div><div class="note">${DAYNAME[day]}・${nm(code)} ${fmt(t)} 發車（${dir}）。各站為依官方時刻表推算的預估到達時間。</div>`;
+  h += `</div><div class="note">${DAYNAME[day]}・${nm(code)} ${fmt(t)} 發車（${dir}）。各站為依官方時刻表推算的預估到達時間。</div>`;
   openInfo(`${fmt(t)} ${nm(code)}發 ${dir}`, h);
 }
 
-// ── 路線圖 ──
+// ── 路線圖、營運資訊 ──
 function renderMap(){
   for (const L of ["R","O"]){
     const ln = D.lines[L], s = ln.stations;
     $("#map"+L).innerHTML = `<div class="lh" style="--c:${lineColor(L)}"><i></i>${ln.name}<small>${nm(s[0])} ↔ ${nm(s[s.length-1])}・${s.length} 站</small></div>` +
-      s.map((c,i) => `<div class="s ${i===s.length-1?"last":""}" data-c="${c}"><span class="bd ${c==="R10"?"x":""}">${c==="R10"?(L==="R"?"R10":"O5"):c}</span><span class="n">${nm(c)}${c==="R10"?'<span class="xf">轉乘</span>':""}</span></div>`).join("");
+      s.map((c,i) => `<div class="s ${i===0?"first":""} ${i===s.length-1?"last":""}" data-c="${c}"><span class="b ${c==="R10"?"x":""}">${c==="R10"?(L==="R"?"R10":"O5"):c}</span><span class="n">${nm(c)}${c==="R10"?'<span class="xt">轉乘</span>':""}</span></div>`).join("");
   }
   $$(".lmap .s").forEach(e => e.onclick = () => stationMenu(e.dataset.c));
-  $("#foot").innerHTML = `資料來源：${D.source}<br>資料日期 ${D.updated}・非官方 App，時刻請以現場公告為準`;
+}
+function renderInfo(){
+  const term = [["R","R3","往岡山車站"],["R","RK1","往小港"],["O","O1","往大寮"],["O","OT1","往哈瑪星"]];
+  const rows = term.map(([L,c,dir]) => { const w = deps(c,"weekday",dir); return `<tr><td><span class="code ${L}">${c}</span>${nm(c)}</td><td>${dir}</td><td>${fmt(w[0])}</td><td>${fmt(w[w.length-1])}</td></tr>`; }).join("");
+  $("#infoPage").innerHTML = `
+    <div class="info-c"><h3>起站首末班車（平常日）</h3><table class="fl"><tr><th>起站</th><th>方向</th><th>首班</th><th>末班</th></tr>${rows}</table>
+      <p style="font-size:12.5px;color:var(--sub)">各站首末班可在「時刻表」查。</p></div>
+    <div class="info-c"><h3>班距（官方公告）</h3><ul>
+      <li>尖峰時段 4～6 分鐘一班，離峰不大於 8 分鐘。</li>
+      <li>23:00～24:00 深夜時段：平常日不大於 20 分鐘；假日前一日及假日不大於 15 分鐘。</li>
+      <li>「平常日」指隔天也要上班的日子（週一～週四）；「假日前一日」指隔天放假的上班日（通常是週五）。</li>
+      <li>除夕、跨年等特殊日會另外公告調整，請看官網。</li></ul></div>
+    <div class="info-c"><h3>官方連結</h3><ul>
+      <li><a href="https://www.krtc.com.tw/" target="_blank" rel="noopener">高雄捷運官網（最新公告、即時資訊）</a></li>
+      <li><a href="https://www.krtc.com.tw/Guide/first_and_last_train" target="_blank" rel="noopener">官網首末班車查詢</a></li></ul></div>
+    <div class="foot">資料來源：${D.source}<br>資料日期 ${D.updated}・非官方 App，時刻請以現場公告為準</div>`;
 }
 function stationMenu(code){
-  openInfo(`${code==="R10"?"R10/O5":code} ${nm(code)}`, `<div class="card plist"><div class="grp">
-    <button data-a="from">🟢 設為出發站</button><button data-a="to">🏁 設為到達站</button><button data-a="tt">🕒 看時刻表</button></div></div>`);
+  openInfo(`${code==="R10"?"R10/O5":code} ${nm(code)}`, `<div class="list">
+    <div class="it" data-a="from">🟢 設為出發站</div><div class="it" data-a="to">🏁 設為到達站</div><div class="it" data-a="tt">🕒 看這站的時刻表</div></div>`);
   $$("#infoBody [data-a]").forEach(b => b.onclick = () => {
     closeSheets();
-    if (b.dataset.a==="tt"){ tt.code=code; store.set("ttcode",code); renderTT.scroll=true; switchTab("tt"); }
-    else { setStation(b.dataset.a, code); switchTab("search"); if (st.from && st.to && st.from!==st.to) doSearch(); }
+    if (b.dataset.a==="tt"){ tt.code=code; store.set("ttcode",code); switchTab("tt"); }
+    else { setStation(b.dataset.a, code); switchTab("search"); showSub("s-search"); if (st.from && st.to && st.from!==st.to) doSearch(); }
   });
 }
 
-// ── 選站彈窗 ──
+// ── 選站、彈窗、分頁 ──
 let pickFor = null;
 function openPicker(which){
-  pickFor = which;
-  $("#pickTitle").textContent = {from:"選擇出發站", to:"選擇到達站", tt:"選擇車站"}[which];
+  pickFor = which; $("#pickTitle").textContent = {from:"出發站", to:"到達站", tt:"選擇車站"}[which];
   $("#pickQ").value = ""; renderPick(""); $("#pickSheet").classList.add("on");
   setTimeout(()=>$("#pickQ").focus({preventScroll:true}), 250);
 }
 function renderPick(q){
   q = q.trim().toUpperCase();
   const match = c => !q || c.includes(q) || nm(c).includes(q) || (c==="R10" && "O5".includes(q));
-  const btn = c => `<button data-c="${c}">${codeBadge(c)} ${nm(c)}</button>`;
+  const it = c => `<div class="it" data-c="${c}">${codeBadge(c)}${nm(c)}</div>`;
   let h = "";
   const rec = store.get("recent", []).filter(c => D.stations[c] && match(c));
-  if (!q && rec.length) h += `<div class="g">最近使用</div><div class="grp">${rec.map(btn).join("")}</div>`;
-  for (const L of ["R","O"]){ const s = D.lines[L].stations.filter(c => match(c) && !(L==="O"&&c==="R10")); if (s.length) h += `<div class="g" style="color:${lineColor(L)}">${D.lines[L].name}</div><div class="grp">${s.map(btn).join("")}</div>`; }
+  if (!q && rec.length) h += `<div class="gt">最近使用</div>${rec.map(it).join("")}`;
+  for (const L of ["R","O"]){ const s = D.lines[L].stations.filter(c => match(c) && !(L==="O"&&c==="R10")); if (s.length) h += `<div class="gt" style="color:${lineColor(L)}">${D.lines[L].name}</div>${s.map(it).join("")}`; }
   $("#pickList").innerHTML = h || `<div class="empty">找不到「${q}」</div>`;
-  $$("#pickList button").forEach(b => b.onclick = () => {
+  $$("#pickList .it").forEach(b => b.onclick = () => {
     const c = b.dataset.c; closeSheets();
-    if (pickFor==="tt"){ tt.code=c; store.set("ttcode",c); renderTT.scroll=true; renderTT(); }
+    if (pickFor==="tt"){ tt.code=c; store.set("ttcode",c); renderTT(); }
     else { setStation(pickFor, c); if (pickFor==="from" && !st.to) openPicker("to"); }
   });
 }
-function openInfo(title, html){ $("#infoTitle").textContent=title; $("#infoBody").innerHTML=html; $("#infoSheet").classList.add("on");
-  $$("#infoBody .toggle").forEach(b => { const orig = b.textContent; b.onclick = () => { const m=$("#"+b.dataset.t); m.classList.toggle("open"); b.textContent = m.classList.contains("open") ? "收合途經車站 ▴" : orig; }; }); }
+function openInfo(title, html){
+  $("#infoTitle").textContent=title; $("#infoBody").innerHTML=html; $("#infoSheet").classList.add("on");
+  $$("#infoBody .toggle").forEach(b => { const o = b.textContent; b.onclick = () => { const m=$("#"+b.dataset.t); m.classList.toggle("open"); b.textContent = m.classList.contains("open") ? "收合 ▴" : o; }; });
+}
 function closeSheets(){ $$(".sheet").forEach(s => s.classList.remove("on")); }
-
 function switchTab(t){
   $$(".tab").forEach(e => e.classList.toggle("on", e.id==="tab-"+t));
   $$("nav.bottom button").forEach(b => b.classList.toggle("on", b.dataset.tab===t));
+  $("#subtabs").style.display = t==="search" ? "flex" : "none";
+  $("#htitle").textContent = {search:"高捷乘車通", tt:"時刻表", map:"路線圖", info:"營運資訊"}[t];
   if (t==="tt") renderTT();
   window.scrollTo(0,0);
 }
+function openWhen(){
+  const w = curWhen(); $("#dateIn").value = w.date; $("#timeIn").value = w.time; syncMode(); whenDay();
+  $("#whenSheet").classList.add("on");
+}
+function whenDay(){ const s = serviceOf($("#dateIn").value, $("#timeIn").value); $("#whenDay").textContent = `使用「${DAYNAME[s.day]}」時刻表`; }
 
-// ── 啟動 ──
 async function init(){
   D = await (await fetch("data/krtc.json", {cache:"no-cache"})).json();
   for (const L of ["R","O"]) for (const c of D.lines[L].stations) (LINE_OF[c] ??= []).includes(L) || LINE_OF[c].push(L);
-  setNow();
   const f = store.get("from"), t = store.get("to");
   if (f && D.stations[f]) setStation("from", f); if (t && D.stations[t]) setStation("to", t);
   tt.code = D.stations[store.get("ttcode")] ? store.get("ttcode") : "R10"; tt.dir = store.get("ttdir");
-  updateDayChip(); renderHist(); renderMap();
+  updateWhenTxt(); updateConds(); renderMap(); renderInfo();
 
   $$("[data-pick]").forEach(e => e.onclick = () => openPicker(e.dataset.pick));
   $("#ttPick").onclick = () => openPicker("tt");
   $("#pickQ").oninput = e => renderPick(e.target.value);
   $$("[data-close]").forEach(b => b.onclick = closeSheets);
   $$(".sheet").forEach(s => s.onclick = e => { if (e.target===s) closeSheets(); });
-  $("#swapBtn").onclick = () => { const a=st.from, b=st.to; setStation("from",b); setStation("to",a); if (a&&b) doSearch(false); };
-  $("#nowBtn").onclick = () => { setNow(); st.mode="dep"; syncMode(); updateDayChip(); };
-  $("#dateIn").onchange = $("#timeIn").onchange = updateDayChip;
+  $("#swapBtn").onclick = () => { const a=st.from, b=st.to; setStation("from",b); setStation("to",a); };
+  $("#dateBar").onclick = openWhen;
   $$("#modeSeg button").forEach(b => b.onclick = () => { st.mode=b.dataset.m; syncMode(); });
-  $("#goBtn").onclick = () => doSearch();
-  $("#dayChip").onclick = () => {
-    const order = [null, ...DAYKEYS]; st.dayOverride = order[(order.indexOf(st.dayOverride)+1) % order.length];
-    updateDayChip(); toast(st.dayOverride ? `改用「${DAYNAME[st.dayOverride]}」時刻表` : "依日期自動判斷日型");
-    tt.day = null; if ($("#tab-tt").classList.contains("on")) renderTT();
+  $("#dateIn").onchange = $("#timeIn").onchange = whenDay;
+  $("#nowBtn").onclick = () => { const n=new Date(); $("#dateIn").value=ymd(n); $("#timeIn").value=hm(n); whenDay(); };
+  $("#whenOk").onclick = () => {
+    const n = new Date(); st.useNow = $("#dateIn").value===ymd(n) && $("#timeIn").value===hm(n);
+    updateWhenTxt(); closeSheets();
   };
-  $$("nav.bottom button").forEach(b => b.onclick = () => { if (b.dataset.tab==="tt") renderTT.scroll=true; switchTab(b.dataset.tab); });
+  $("#cXfer").onclick = () => { st.xfer = st.xfer>3 ? 3 : 6; store.set("xfer", st.xfer); updateConds(); toast(st.xfer>3 ? "美麗島轉乘預留 6 分鐘" : "美麗島轉乘預留 3 分鐘"); };
+  $("#cDay").onclick = () => { const o=[null,...DAYKEYS]; st.dayOverride = o[(o.indexOf(st.dayOverride)+1)%o.length]; updateConds(); tt.day=null; toast(st.dayOverride ? `改用「${DAYNAME[st.dayOverride]}」時刻表` : "依日期自動判斷日型"); };
+  $("#cFare").onclick = () => toast("票價為單程票／一卡通普卡全票價");
+  $("#cCount").onclick = () => { st.count = st.count===5 ? 10 : 5; store.set("count", st.count); updateConds(); };
+  $("#goBtn").onclick = () => doSearch();
+  $$("#subtabs button").forEach(b => b.onclick = () => showSub(b.dataset.s));
+  $$("nav.bottom button").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
   setInterval(() => { if ($("#tab-tt").classList.contains("on") && !$("#infoSheet").classList.contains("on")) renderTT(); }, 30000);
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
-init().catch(e => { document.querySelector("main").innerHTML = `<div class="card empty">資料載入失敗：${e.message}</div>`; });
+init().catch(e => { $("main").innerHTML = `<div class="empty">資料載入失敗：${e.message}</div>`; });
 </script>
 </body>
 </html>
