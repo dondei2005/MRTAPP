@@ -572,7 +572,7 @@ function doSearch(save=true){
   if (a===b){ toast("出發站和到達站相同"); return; }
   if (SYS === "tpe"){
     const w = curWhen(), [hh, mm] = w.time.split(":").map(Number);
-    lastQuery = {a, b, min: hh*60+mm, date: w.date, tpe: true};
+    lastQuery = {a, b, min: hh*60+mm, date: w.date, tpe: true, mode: st.mode === "arr" ? "arr" : "dep"};
     renderTpeResults(tpeRoutes(a, b));
     if (save){ const h = store.get("hist",[]).filter(x=>!(x[0]===a&&x[1]===b)); h.unshift([a,b,Date.now()]); store.set("hist", h.slice(0,20)); }
     $("#resPage").classList.add("on"); $("#resBody").scrollTop = 0; return;
@@ -717,17 +717,23 @@ function tpeRoutes(a, b){
   return out.sort((x, y) => x.total - y.total);
 }
 const tLineName = L => D.lines[L].name;
+// 出發模式：從查詢時間往後推抵達；抵達模式：從抵達時間往回推出發
+const tStart = r => lastQuery.mode === "arr" ? lastQuery.min - r.total : lastQuery.min;
+function tTimes(r, best){
+  const s0 = tStart(r), dur = `<small>(約${Math.round(r.total)}分)</small>`, cls = best ? "a best" : "a";
+  return lastQuery.mode === "arr" ? `<span class="${cls}">約${fmt(s0)}</span> ➜ ${fmt(lastQuery.min)} ${dur}` : `${fmt(s0)} ➜ <span class="${cls}">約${fmt(s0 + r.total)}</span> ${dur}`;
+}
 function renderTpeResults(routes){
   const q = lastQuery; lastRoutes = routes;
-  let h = `<div class="odband">${nm(q.a)} ⇒ ${nm(q.b)}</div>
+  let h = `<div class="odband">${nm(q.a)} ⇒ ${nm(q.b)}　<small style="color:var(--sub)">${fmt(q.min)} ${q.mode==="arr"?"抵達":"出發"}</small></div>
     <div class="estbar">台北捷運沒有使用時刻表：所需時間依站間距離估算（不含候車），轉乘以約 ${tpeX()} 分計。票價為官方單程票全票價。</div>`;
   if (!routes.length){ $("#resBody").innerHTML = h + `<div class="empty">找不到路線</div>`; return; }
   const best = Math.min(...routes.map(r => r.total));
   routes.forEach((r, i) => {
     const nx = r.legs.length - 1;
     h += `<div class="rc" data-i="${i}"><div class="n">${i+1}</div><div class="b">
-      <div class="t1">${fmt(q.min)} ➜ <span class="a ${r.total===best?"best":""}">約${fmt(q.min + r.total)}</span> <small>(約${Math.round(r.total)}分)</small></div>
-      <div class="t2">單程 ${r.fare}元 <span class="${nx?"":"xf0"}">${nx ? "轉乘"+nx+"次" : "直達"}</span>${r.total===best && routes.length>1 ? '<span class="sb e">早</span>' : ""}</div>
+      <div class="t1">${tTimes(r, r.total===best)}</div>
+      <div class="t2">單程 ${r.fare}元 <span class="${nx?"":"xf0"}">${nx ? "轉乘"+nx+"次" : "直達"}</span>${r.total===best && routes.length>1 ? `<span class="sb e">${q.mode==="arr"?"快":"早"}</span>` : ""}</div>
       <div class="chain"><span class="sq">發</span>${r.legs.map((l, k) => `<span class="cseg"><span class="lc" style="background:${lineColor(l.L)};${l.L==="Y"?"color:#333":""}">${D.lines[l.L].codes[0].replace(/\d.*/, "")}</span></span>${k < r.legs.length-1 ? `<span>${nm(l.to)}</span>` : ""}`).join("")}<span class="sq">到</span></div>
       <div class="t3">${r.legs.map(l => tLineName(l.L) + " " + l.dir).join("　→　")}</div>
     </div><span class="go2">›</span></div>`;
@@ -742,8 +748,8 @@ function showTpeDetail(i){
   $("#detTabs").innerHTML = lastRoutes.map((_, k) => `<button data-k="${k}" class="${k===i?"on":""}">路線${k+1}</button>`).join("");
   $$("#detTabs button").forEach(b => b.onclick = () => showTpeDetail(+b.dataset.k));
   const isFav = store.get("fav",[]).some(x => x[0]===q.a && x[1]===q.b);
-  let t = q.min;
-  let h = `<div class="dsum"><div class="t1">${fmt(q.min)} ➜ 約${fmt(q.min + r.total)} <small>(約${Math.round(r.total)}分)</small></div>
+  let t = tStart(r);
+  let h = `<div class="dsum"><div class="t1">${tTimes(r, false)}</div>
     <div class="t2">單程票 ${r.fare}元　${r.legs.length>1 ? "轉乘"+(r.legs.length-1)+"次" : "直達"}　距離 ${tDist(q.a, q.b)} 公里</div>
     <div class="acts">
       <button id="aFav" class="${isFav?"on":""}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3h12v19l-6-4-6 4V3Zm2 2v13.3l4-2.7 4 2.7V5H8Z"/></svg><span>${isFav?"已加入":"我的路線"}</span></button>
@@ -1025,7 +1031,7 @@ function openWhen(){
   const w = curWhen(); $("#dateIn").value = w.date; $("#timeIn").value = w.time; syncMode(); whenDay();
   $("#whenSheet").classList.add("on");
 }
-function whenDay(){ const s = serviceOf($("#dateIn").value, $("#timeIn").value); $("#whenDay").textContent = `使用「${DAYNAME[s.day]}」時刻表`; }
+function whenDay(){ if (SYS === "tpe"){ $("#whenDay").textContent = "台北捷運：時間為估算"; return; } const s = serviceOf($("#dateIn").value, $("#timeIn").value); $("#whenDay").textContent = `使用「${DAYNAME[s.day]}」時刻表`; }
 
 async function useSys(sys){
   if (!DATA[sys]) DATA[sys] = await (await fetch(sys === "tpe" ? "data/tpe.json" : "data/krtc.json", {cache:"no-cache"})).json();
@@ -1040,6 +1046,8 @@ async function useSys(sys){
   $("nav.bottom [data-tab=tt]").style.display = tpe ? "none" : "";
   $("#cDay").style.display = $("#cCount").style.display = tpe ? "none" : "";
   $("#cFare span").textContent = tpe ? "單程票" : "單程票／普卡";
+  $$("#modeSeg [data-m=first], #modeSeg [data-m=last]").forEach(b => b.style.display = tpe ? "none" : "");
+  if (tpe && (st.mode === "first" || st.mode === "last")){ st.mode = "dep"; syncMode(); }
   $("#midHint").textContent = tpe ? `台北捷運 ${Object.keys(D.stations).length} 站` : "紅線・橘線・輕軌 全 76 站";
   $("meta[name=theme-color]").content = "#ffffff";
   closeSheets(); updateWhenTxt(); updateConds(); renderMap(); renderInfo(); showSub("s-search"); switchTab("search");
