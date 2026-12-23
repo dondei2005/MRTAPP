@@ -188,6 +188,28 @@ nav.bottom button.on{color:var(--g)}
 .seg button.on{background:var(--g);color:#fff}
 .okb{display:block;width:100%;margin-top:14px;background:var(--or);color:#fff;font-size:17px;font-weight:700;padding:12px;border-radius:6px}
 .nowb{color:var(--g);font-size:15px;padding:8px 10px;border:1px solid var(--g);border-radius:6px}
+/* 選站全頁 */
+.sheet.picker{background:#fff;align-items:stretch}
+.picker .pk{width:100%;max-width:640px;margin:0 auto;display:flex;flex-direction:column;height:100%;padding-top:env(safe-area-inset-top);animation:up .18s ease}
+.pk-top{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.pk-top .ib{width:40px;height:40px;display:grid;place-items:center;color:#4f555e;flex:none}
+.pk-top .ib svg{width:26px;height:26px}
+.pk-box{flex:1;display:flex;align-items:center;gap:8px;border:1px solid #cfd3d8;border-radius:4px;padding:0 10px;box-shadow:0 1px 3px rgba(0,0,0,.12);height:48px}
+.pk-box svg{width:24px;height:24px;color:#5d636d;flex:none}
+.pk-box input{flex:1;border:0;outline:0;font:inherit;font-size:18px;background:none;color:var(--ink);min-width:0}
+.pk-box .clr2{color:#a3a9b2;font-size:20px;padding:0 4px;display:none}
+.pk-tabs{display:flex;background:#eef0f2;overflow-x:auto}
+.pk-tabs button{flex:1;min-width:76px;padding:10px 2px 8px;font-size:12.5px;color:#7d838c;display:flex;flex-direction:column;align-items:center;gap:4px;border-bottom:3px solid transparent;white-space:nowrap}
+.pk-tabs button svg{width:28px;height:28px}
+.pk-tabs button.on{color:var(--g);border-bottom-color:var(--g)}
+.pk-body{flex:1;overflow:auto;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+.pk-body .gt{font-size:14px;color:var(--ink);font-weight:700;padding:16px 16px 6px}
+.pr{display:flex;align-items:center;gap:16px;padding:0 16px;min-height:62px;cursor:pointer}
+.pr .ti{width:30px;height:30px;color:#c2c6cc;flex:none}
+.pr .pn{flex:1;font-size:19px;font-weight:700}
+.pr .code{margin:0}
+.pr .star{font-size:22px;color:#c9cdd2;padding:6px 2px 6px 8px}
+.pr .star.on{color:#f0b400}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:rgba(30,34,40,.9);color:#fff;padding:9px 16px;border-radius:99px;font-size:14px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 .foot{font-size:11.5px;color:var(--sub);text-align:center;line-height:1.7;padding:8px 12px}
@@ -253,10 +275,19 @@ nav.bottom button.on{color:var(--g)}
   <button data-tab="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 11v5M12 8v.5"/></svg>營運資訊</button>
 </div></nav>
 
-<div class="sheet" id="pickSheet"><div class="box">
-  <div class="bh"><h3 id="pickTitle">選擇車站</h3><button class="x" data-close>關閉</button></div>
-  <input class="q" id="pickQ" placeholder="輸入站名或代碼（例：左營、R16）" autocomplete="off">
-  <div class="body list" id="pickList"></div>
+<div class="sheet picker" id="pickSheet"><div class="pk">
+  <div class="pk-top">
+    <button class="ib" data-close aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></button>
+    <div class="pk-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="pickQ" placeholder="輸入出發站" autocomplete="off"><button class="clr2" id="pickClr" aria-label="清除">✕</button></div>
+    <button class="ib" id="pickTrash" aria-label="清除輸入紀錄"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3h6l1 2h4v2H4V5h4l1-2Zm-3 6h12l-1 12H7L6 9Zm4 2v8h1.5v-8H10Zm3.5 0v8H15v-8h-1.5Z"/></svg></button>
+  </div>
+  <div class="pk-tabs" id="pkTabs">
+    <button data-p="hist" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 4v4h4M12 8v4l3 2"/></svg>輸入紀錄</button>
+    <button data-p="fav"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg>常用車站</button>
+    <button data-p="R"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" fill="#e5004f"/><path d="M12 7v10" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>紅線</button>
+    <button data-p="O"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" fill="#f39800"/><path d="M7 12h10" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>橘線</button>
+  </div>
+  <div class="pk-body" id="pickList"></div>
 </div></div>
 
 <div class="sheet" id="whenSheet"><div class="box">
@@ -541,25 +572,46 @@ function stationMenu(code){
 }
 
 // ── 選站、彈窗、分頁 ──
-let pickFor = null;
+let pickFor = null, pickTab = "hist";
+const TRAIN_IC = `<svg class="ti" viewBox="0 0 24 24" fill="currentColor"><path d="M8 2h8a4 4 0 0 1 4 4v9a3 3 0 0 1-2.2 2.9L19.5 21h-2.3l-1.5-3h-7.4l-1.5 3H4.5l1.7-3.1A3 3 0 0 1 4 15V6a4 4 0 0 1 4-4Zm-2 5v4h12V7H6Zm2 6.5a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6Zm8 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6Z"/></svg>`;
 function openPicker(which){
-  pickFor = which; $("#pickTitle").textContent = {from:"出發站", to:"到達站", tt:"選擇車站"}[which];
-  $("#pickQ").value = ""; renderPick(""); $("#pickSheet").classList.add("on");
-  setTimeout(()=>$("#pickQ").focus({preventScroll:true}), 250);
+  pickFor = which;
+  $("#pickQ").placeholder = {from:"輸入出發站", to:"輸入到達站", tt:"輸入車站"}[which];
+  $("#pickQ").value = ""; $("#pickClr").style.display = "none";
+  pickTab = store.get("recent", []).length ? "hist" : "R";
+  renderPick(""); $("#pickSheet").classList.add("on");
+  setTimeout(()=>$("#pickQ").focus({preventScroll:true}), 200);
 }
 function renderPick(q){
   q = q.trim().toUpperCase();
-  const match = c => !q || c.includes(q) || nm(c).includes(q) || (c==="R10" && "O5".includes(q));
-  const it = c => `<div class="it" data-c="${c}">${codeBadge(c)}${nm(c)}</div>`;
+  const favs = store.get("favst", []);
+  const match = c => c.includes(q) || nm(c).includes(q) || (c==="R10" && "O5".includes(q));
+  const row = (c, star) => `<div class="pr" data-c="${c}">${TRAIN_IC}<span class="pn">${nm(c)}</span>${codeBadge(c)}${star?`<button class="star ${favs.includes(c)?"on":""}" data-star="${c}" aria-label="常用">★</button>`:""}</div>`;
+  $$("#pkTabs button").forEach(b => b.classList.toggle("on", !q && b.dataset.p===pickTab));
   let h = "";
-  const rec = store.get("recent", []).filter(c => D.stations[c] && match(c));
-  if (!q && rec.length) h += `<div class="gt">最近使用</div>${rec.map(it).join("")}`;
-  for (const L of ["R","O"]){ const s = D.lines[L].stations.filter(c => match(c) && !(L==="O"&&c==="R10")); if (s.length) h += `<div class="gt" style="color:${lineColor(L)}">${D.lines[L].name}</div>${s.map(it).join("")}`; }
-  $("#pickList").innerHTML = h || `<div class="empty">找不到「${q}」</div>`;
-  $$("#pickList .it").forEach(b => b.onclick = () => {
+  if (q){
+    const all = [...D.lines.R.stations, ...D.lines.O.stations.filter(c => c!=="R10")].filter(match);
+    h = all.length ? `<div class="gt">搜尋結果</div>${all.map(c=>row(c,true)).join("")}` : `<div class="empty">找不到「${q}」</div>`;
+  } else if (pickTab==="hist"){
+    const rec = store.get("recent", []).filter(c => D.stations[c]);
+    h = rec.length ? `<div class="gt">輸入紀錄</div>${rec.map(c=>row(c,false)).join("")}` : `<div class="empty">還沒有輸入紀錄。<br>可以直接打站名，或從「紅線」「橘線」選。</div>`;
+  } else if (pickTab==="fav"){
+    const f = favs.filter(c => D.stations[c]);
+    h = f.length ? `<div class="gt">常用車站</div>${f.map(c=>row(c,true)).join("")}` : `<div class="empty">還沒有常用車站。<br>在「紅線」「橘線」清單按 ★ 加入。</div>`;
+  } else {
+    const L = pickTab, ln = D.lines[L];
+    h = `<div class="gt" style="color:${lineColor(L)}">${ln.name}（${nm(ln.stations[0])} ↔ ${nm(ln.stations[ln.stations.length-1])}）</div>${ln.stations.map(c=>row(c,true)).join("")}`;
+  }
+  $("#pickList").innerHTML = h;
+  $$("#pickList .star").forEach(b => b.onclick = ev => {
+    ev.stopPropagation(); const c = b.dataset.star; let f = store.get("favst", []);
+    f = f.includes(c) ? f.filter(x => x!==c) : [...f, c]; store.set("favst", f);
+    toast(f.includes(c) ? `已把「${nm(c)}」加入常用車站` : `已從常用車站移除「${nm(c)}」`); renderPick($("#pickQ").value);
+  });
+  $$("#pickList .pr").forEach(b => b.onclick = () => {
     const c = b.dataset.c; closeSheets();
     if (pickFor==="tt"){ tt.code=c; store.set("ttcode",c); renderTT(); }
-    else { setStation(pickFor, c); if (pickFor==="from" && !st.to) openPicker("to"); }
+    else { setStation(pickFor, c); if (pickFor==="from" && !st.to) setTimeout(()=>openPicker("to"), 120); }
   });
 }
 function openInfo(title, html){
@@ -591,7 +643,10 @@ async function init(){
 
   $$("[data-pick]").forEach(e => e.onclick = () => openPicker(e.dataset.pick));
   $("#ttPick").onclick = () => openPicker("tt");
-  $("#pickQ").oninput = e => renderPick(e.target.value);
+  $("#pickQ").oninput = e => { $("#pickClr").style.display = e.target.value ? "block" : "none"; renderPick(e.target.value); };
+  $("#pickClr").onclick = () => { $("#pickQ").value=""; $("#pickClr").style.display="none"; renderPick(""); $("#pickQ").focus(); };
+  $("#pickTrash").onclick = () => { if (!store.get("recent",[]).length){ toast("沒有輸入紀錄"); return; } store.set("recent", []); pickTab="hist"; renderPick($("#pickQ").value); toast("已清除輸入紀錄"); };
+  $$("#pkTabs button").forEach(b => b.onclick = () => { pickTab=b.dataset.p; $("#pickQ").value=""; $("#pickClr").style.display="none"; renderPick(""); });
   $$("[data-close]").forEach(b => b.onclick = closeSheets);
   $$(".sheet").forEach(s => s.onclick = e => { if (e.target===s) closeSheets(); });
   $("#swapBtn").onclick = () => { const a=st.from, b=st.to; setStation("from",b); setStation("to",a); };
