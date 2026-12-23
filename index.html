@@ -1363,7 +1363,13 @@ function uSearch(a, b, mode, min, date, n){
   }
   // 直達車若被另一班直達車完全比下去（更早出發又更晚到）就拿掉
   const dir = out.filter(j => uRides(j).length === 1);
-  return out.filter(j => uRides(j).length > 1 || !dir.some(k => k !== j && k.dep >= j.dep && k.arr <= j.arr && (k.dep > j.dep || k.arr < j.arr)));
+  let res = out.filter(j => uRides(j).length > 1 || !dir.some(k => k !== j && k.dep >= j.dep && k.arr <= j.arr && (k.dep > j.dep || k.arr < j.arr)));
+  // 只留查詢時間前後 20 分鐘內的路線（出發：20 分內出發；抵達：提前 20 分內到），更早／更晚的用「前一班／後一班」看
+  if (res.length && (mode === "dep" || mode === "arr")){
+    const W = 20, inW = res.filter(j => mode === "dep" ? j.dep <= min + W : j.arr >= min - W);
+    res = inW.length ? inW : [res.sort(mode === "dep" ? (x, y) => x.arr - y.arr : (x, y) => y.dep - x.dep)[0]];
+  }
+  return res;
 }
 function uFare(j){
   const parts = []; let blk = null;
