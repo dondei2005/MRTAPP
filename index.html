@@ -229,7 +229,7 @@ nav.bottom button.on{color:var(--g)}
 .sorttabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 2px;background:#fff;border:1px solid var(--line);border-bottom:0;font-size:16px;font-weight:700;color:#3d434b}
 .sorttabs button.on{background:var(--g);color:#fff;border-color:var(--g)}
 .sb{width:28px;height:28px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-size:15px;font-weight:800}
-.sb.e{background:#ee7a4c}.sb.s{background:#4aa8d8}
+.sb.e{background:#ee7a4c}.sb.s{background:#4aa8d8}.sb.y{background:#f2b63c}
 .rc{display:flex;align-items:center;background:#fff;margin:8px 8px 0;border:1px solid #dcdfe3;box-shadow:0 1px 2px rgba(0,0,0,.06);padding:12px 8px 12px 0;cursor:pointer}
 .rc .n{width:46px;text-align:center;font-size:30px;font-weight:700;flex:none}
 .rc .b{flex:1;min-width:0}
@@ -265,6 +265,11 @@ nav.bottom button.on{color:var(--g)}
 .r2 .c3{padding:8px 10px 8px 6px;min-width:0}
 .r2.stn{background:#eff0f2;min-height:58px}
 .r2.stn .c3{display:flex;align-items:center;gap:8px;font-size:22px;font-weight:700;color:#2f6fd0}
+.fareb{float:right;margin:2px 0 4px 8px;border:2px solid #555;border-radius:16px;padding:3px 10px;font-size:16px;font-weight:700;background:#fff;text-align:center;line-height:1.2}
+.fareb small{display:block;font-size:11px;font-weight:400;color:var(--sub)}
+.r2.walk .wk{font-size:17px;color:#444}
+.r2.walk small{display:block;color:var(--sub);font-size:12.5px}
+.cseg small{font-size:12px;color:var(--sub);margin-left:1px}
 .r2.stn .c1 .dp{color:#2f6fd0;font-weight:700;font-size:17px}
 .r2.stn .c1 .ar{font-size:15px;color:#333}
 .mk2{position:relative;z-index:1;width:22px;height:22px;border-radius:50%;border:3px solid var(--c);background:#fff}
@@ -1279,6 +1284,42 @@ function uLD(C, S, T, tEnd, FP){          // 在 tEnd 前抵達的最晚出發
   while (!T.has(cur) && legs.length < 12){ const l = leg.get(cur); legs.push(l); cur = l.walk ? l.to : rSt(l.run, l.e); }
   return uJourney(legs);
 }
+function uEAk(C, S, T, t0, FP, K){         // 轉乘次數限制：第 k 回合最多搭 k 段車
+  const rounds = [new Map()], res = [];
+  for (const a of S) rounds[0].set(a, {t: t0, leg: null});
+  for (const a of S) for (const [p, w] of FP.get(a) || []) if (!S.has(p) && !T.has(p)) rounds[0].set(p, {t: t0 + w, leg: {walk: true, from: a, to: p, w, t: t0, src: 0}});
+  let lo = 0, hi = C.cs.length; while (lo < hi){ const m = (lo + hi) >> 1; if (C.cs[m].dep < t0) lo = m + 1; else hi = m; }
+  let prevBest = Infinity;
+  for (let k = 1; k <= K; k++){
+    const prev = rounds[k-1], cur = new Map(prev), board = new Map(); let best = Infinity, last = null;
+    for (let j = lo; j < C.cs.length; j++){
+      const c = C.cs[j]; if (c.dep >= best || c.dep > t0 + 1080) break;
+      const from = rSt(c.run, c.k), to = rSt(c.run, c.k + 1);
+      let bk = board.get(c.run);
+      if (bk == null){ const e = prev.get(from); if (!e || e.t + (e.leg && !e.leg.walk ? xferAt(from) : 0) > c.dep) continue; bk = c.k; board.set(c.run, bk); }
+      if (T.has(to)){ if (c.arr < best){ best = c.arr; last = {run: c.run, b: bk, e: c.k + 1, src: k - 1}; } continue; }
+      if (S.has(to)) continue;
+      if (c.arr < (cur.get(to)?.t ?? Infinity)){
+        cur.set(to, {t: c.arr, leg: {run: c.run, b: bk, e: c.k + 1, src: k - 1}});
+        for (const [p, w] of FP.get(to) || []){ if (S.has(p)) continue; const t = c.arr + w;
+          if (T.has(p)){ if (t < best){ best = t; last = {walk: true, from: to, to: p, w, src: k}; } }
+          else if (t < (cur.get(p)?.t ?? Infinity)) cur.set(p, {t, leg: {walk: true, from: to, to: p, w, src: k}}); }
+      }
+    }
+    rounds.push(cur);
+    if (!last || best >= prevBest) continue;
+    prevBest = best;
+    const legs = [last]; let l = last, ok = false;
+    for (let g = 0; g < 16; g++){
+      const stn = l.walk ? l.from : rSt(l.run, l.b);
+      if (S.has(stn)){ ok = true; break; }
+      const e = rounds[l.src].get(stn); if (!e || !e.leg) break;
+      legs.unshift(e.leg); l = e.leg;
+    }
+    if (ok) res.push(uJourney(legs));
+  }
+  return res;
+}
 function uDirect(C, S, T){
   const out = [];
   for (const run of C.runs){
@@ -1305,7 +1346,9 @@ function uSearch(a, b, mode, min, date, n){
       push(j); t = Math.max(j.dep, t) + 1;
     }
     if (out.length){ const t0 = mode === "first" ? 240 : min, t1 = Math.max(...out.map(j => j.dep));
-      uDirect(C, S, T).filter(j => j.dep >= t0 && j.dep <= t1).forEach(push); }
+      uDirect(C, S, T).filter(j => j.dep >= t0 && j.dep <= t1).forEach(push);
+      const mr = Math.min(...out.map(j => uRides(j).length));
+      uEAk(C, S, T, t0, FP, 6).filter(j => uRides(j).length < mr).forEach(j => { const j2 = uLD(C, S, T, j.arr, FP); push(j2 && j2.dep >= t0 && uRides(j2).length <= uRides(j).length ? j2 : j); }); }
   } else {
     let tEnd = mode === "last" ? 1440 + 360 : min;
     for (let i = 0; i < n; i++){
@@ -1314,7 +1357,9 @@ function uSearch(a, b, mode, min, date, n){
       push(j); tEnd = Math.min(j.arr, tEnd) - 1;
     }
     if (out.length){ const t0 = Math.min(...out.map(j => j.arr)), t1 = mode === "last" ? 1440 + 360 : min;
-      uDirect(C, S, T).filter(j => j.arr >= t0 && j.arr <= t1).forEach(push); }
+      uDirect(C, S, T).filter(j => j.arr >= t0 && j.arr <= t1).forEach(push);
+      const mr = Math.min(...out.map(j => uRides(j).length)), d0 = Math.min(...out.map(j => j.dep));
+      uEAk(C, S, T, d0 - 180, FP, 6).filter(j => uRides(j).length < mr && j.arr <= t1).forEach(j => { const j2 = uLD(C, S, T, t1, FP); push(j2 && uRides(j2).length <= uRides(j).length ? j2 : j); }); }
   }
   // 直達車若被另一班直達車完全比下去（更早出發又更晚到）就拿掉
   const dir = out.filter(j => uRides(j).length === 1);
@@ -1368,25 +1413,27 @@ function renderUResults(routes){
       <div class="c"><small>${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日(${WK[d.getDay()]})</small><b>${q.mode === "first" || q.mode === "last" ? modeTxt : fmt(q.min) + modeTxt}</b></div>
       <button class="arrowbtn r" id="later">後一班</button></div>
     ${notes.length ? `<div class="estbar">${notes.join("<br>")}</div>` : ""}
-    <div class="sorttabs"><button data-o="arr" class="${resSort === "arr" ? "on" : ""}"><span class="sb e">早</span>時間順</button><button data-o="dur" class="${resSort === "dur" ? "on" : ""}"><span class="sb s">短</span>乘車時間順</button></div>`;
+    <div class="sorttabs"><button data-o="arr" class="${resSort === "arr" ? "on" : ""}"><span class="sb e">早</span>時間順</button><button data-o="xf" class="${resSort === "xf" ? "on" : ""}"><span class="sb s">樂</span>次數順</button><button data-o="fare" class="${resSort === "fare" ? "on" : ""}"><span class="sb y">安</span>票價順</button></div>`;
   const bind = () => {
     $("#earlier").onclick = () => uShift(-1); $("#later").onclick = () => uShift(1);
     $$("#resBody .sorttabs button").forEach(b => b.onclick = () => { resSort = b.dataset.o; renderUResults(lastRoutes); });
   };
   if (!routes.length){ lastRoutes = []; box.innerHTML = head + `<div class="empty" style="background:#fff;margin:8px">這個時間找不到可搭的班車。<br>可能已過末班車，試試「首班」或改時間。</div>`; bind(); return; }
-  routes = [...routes].sort(resSort === "dur" ? (x, y) => (x.arr - x.dep) - (y.arr - y.dep) || x.arr - y.arr : (x, y) => x.arr - y.arr || y.dep - x.dep);
+  const nx = r => uRides(r).length, fz = r => uFare(r).total ?? 1e9;
+  const byArr = (x, y) => x.arr - y.arr || y.dep - x.dep;
+  routes = [...routes].sort(resSort === "xf" ? (x, y) => nx(x) - nx(y) || byArr(x, y) : resSort === "fare" ? (x, y) => fz(x) - fz(y) || byArr(x, y) : byArr);
   lastRoutes = routes;
-  const minArr = Math.min(...routes.map(r => r.arr)), minDur = Math.min(...routes.map(r => r.arr - r.dep));
+  const minArr = Math.min(...routes.map(r => r.arr)), minX = Math.min(...routes.map(nx)), minF = Math.min(...routes.map(fz));
+  const varX = Math.max(...routes.map(nx)) > minX, varF = Math.max(...routes.map(fz)) > minF;
   let h = head;
   routes.forEach((r, i) => {
     const f = uFare(r), nr = uRides(r).length;
-    const chain = `<span class="sq">發</span>` + r.legs.map((l, k) => (l.walk ? `<span class="cseg">🚶</span>` : `<span class="cseg">${legInfo(l).pill}</span>`) +
+    const chain = `<span class="sq">發</span>` + r.legs.map((l, k) => (l.walk ? `<span class="cseg">🚶<small>${l.w}分</small></span>` : `<span class="cseg">${legInfo(l).pill}</span>`) +
       (k < r.legs.length - 1 && !(l.walk === undefined && r.legs[k+1].walk) ? `<span>${l.walk ? sN(l.to) : sN(l.to)}</span>` : "")).join("") + `<span class="sq">到</span>`;
     h += `<div class="rc" data-i="${i}"><div class="n">${i+1}</div><div class="b">
       <div class="t1">${estDep(r)}${fmt(r.dep)} ➜ <span class="a ${r.arr === minArr ? "best" : ""}">${estArr(r)}${fmt(r.arr)}</span> <small>(${r.arr - r.dep}分)</small></div>
-      <div class="t2">${fareTxt(f)} <span class="${nr <= 1 ? "xf0" : ""}">${nr === 0 ? "" : nr === 1 ? "直達" : "轉乘" + (nr - 1) + "次"}</span>${r.arr === minArr ? '<span class="sb e">早</span>' : ""}${(r.arr - r.dep) === minDur ? '<span class="sb s">短</span>' : ""}</div>
+      <div class="t2">${fareTxt(f)} <span class="${nr <= 1 || (nr === minX && varX) ? "xf0" : ""}">${nr === 0 ? "" : nr === 1 ? "直達" : "轉乘" + (nr - 1) + "次"}</span>${r.arr === minArr ? '<span class="sb e">早</span>' : ""}${nr === minX && varX ? '<span class="sb s">樂</span>' : ""}${f.total != null && f.total === minF && varF ? '<span class="sb y">安</span>' : ""}</div>
       <div class="chain">${chain}</div>
-      <div class="t3">${r.legs.map(l => l.walk ? "步行" : legInfo(l).name + " " + legInfo(l).dir).join("　→　")}</div>
     </div><span class="go2">›</span></div>`;
   });
   h += `<div class="note">高捷、台鐵依官方時刻表；北捷為估算。票價為各系統單程全票相加（台鐵換車以所搭最高車種計）。實際以現場公告為準。</div>`;
@@ -1426,31 +1473,29 @@ function showUDetail(i){
       ${hasTT ? `<button id="aTT"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="3" width="13" height="17" rx="1.5"/><path d="M7.5 8h6M7.5 12h4"/><circle cx="17" cy="17" r="4.5" fill="#fff"/><path d="M17 15v2.2l1.4 1"/></svg><span>時刻表</span></button>` : ""}
       <button id="aMap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg><span>路線圖</span></button>
     </div></div><div class="tl2">`;
-  const Ls = r.legs;
+  const Ls = r.legs, fpart = new Map(f.parts.map(p => [p.legs[0], p]));
   Ls.forEach((l, k) => {
     const next = Ls[k+1];
     if (l.walk){
       if (k === 0) h += uStnRow(l.from, {dep: l.dep, kind: "from"});
-      h += walkRow(`🚶 步行到${sN(l.to)}（${SYSSHORT[U.S[l.to]]}）・約 ${l.w} 分（預估）`);
+      h += walkRow(`<span class="wk">🚶 步行 ${l.w} 分</span><small>（到${SYSSHORT[U.S[l.to]]}${sN(l.to)}，預估）</small>`);
       if (!next) h += uStnRow(l.to, {arr: l.arr, kind: "to"});
       else h += uStnRow(l.to, {dep: next.dep, cb: legInfo(next).color, est: next.run.est});
       return;
     }
-    const li = legInfo(l), c = li.color, e = l.run.est;
+    const li = legInfo(l), c = li.color, e = l.run.est, fp = fpart.get(l);
     if (k === 0) h += uStnRow(l.from, {dep: l.dep, cb: c, kind: "from", est: e});
     const mids = []; for (let x = l.b + 1; x < l.e; x++) mids.push(x);
     const n = l.e - l.b;
     h += `<div class="r2 leg"><div class="c1"><button class="cnt ${mids.length ? "" : "dis"}" data-m="${k}"><i>▲</i>${n}站<i>▼</i></button></div>
       <div class="c2"><span class="bar" style="background:${c}"></span></div>
-      <div class="c3"><div class="lname">${li.pillBig}${li.name}</div>
+      <div class="c3">${fp ? `<span class="fareb">${fp.fare != null ? fp.fare + "元" : "—"}${fp.cls ? `<small>${fp.cls}</small>` : ""}</span>` : ""}<div class="lname">${li.pillBig}${li.name}</div>
         <div class="lsub">${li.dir}<br>乘車${e ? "約" : ""} ${l.arr - l.dep} 分${mids.length ? `・<span style="color:#2f6fd0">點左邊「${n}站」看途經車站時刻</span>` : ""}</div></div></div>
       <div class="mids" id="dm${k}">${mids.map(x => `<div class="r2 mx"><div class="c1">${e ? "約" : ""}${fmt(l.run.s[3*x+1] + l.run.off)}</div><div class="c2"><span class="bar" style="background:${c}"></span><span class="mk2 sm" style="--c:${c}"></span></div><div class="c3">${sN(rSt(l.run, x))}</div></div>`).join("")}</div>`;
     if (!next) h += uStnRow(l.to, {arr: l.arr, ct: c, kind: "to", est: e});
     else if (next.walk) h += uStnRow(l.to, {arr: l.arr, ct: c, est: e});
     else {
-      h += uStnRow(l.to, {arr: l.arr, ct: c, est: e});
-      h += walkRow(`🚶 站內轉乘${legInfo(next).name}・步行＋候車 ${next.dep - l.arr} 分`);
-      h += uStnRow(next.from, {dep: next.dep, cb: legInfo(next).color, est: next.run.est});
+      h += uStnRow(l.to, {arr: l.arr, dep: next.dep, ct: c, cb: legInfo(next).color, est: e || next.run.est});
     }
   });
   h += `</div><div class="note">高捷、台鐵、北捷、新北捷運依官方時刻表；文湖線、三鶯線沒有公開時刻表，時間為推算（標「約」）。跨系統步行時間為預估，實際以現場為準。</div>`;
