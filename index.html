@@ -284,6 +284,11 @@ nav.bottom button.on{color:var(--g)}
 .r2.walk{min-height:64px}
 .r2.walk .bar{width:0;border-left:4px dotted #c4c8cd;background:none!important}
 .r2.walk .c3{display:flex;align-items:center;gap:6px;font-size:16px;color:#444}
+/* 高雄／台北 切換 */
+.sysw{display:flex;border:1.5px solid var(--g);border-radius:99px;overflow:hidden;flex:none}
+.sysw button{padding:6px 13px;font-size:14.5px;color:var(--g);font-weight:600}
+.sysw button.on{background:var(--g);color:#fff}
+.estbar{background:#eef6f0;color:#3c6e4b;font-size:13px;padding:8px 14px;line-height:1.6;border-bottom:1px solid #d8e9dc}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:rgba(30,34,40,.9);color:#fff;padding:9px 16px;border-radius:99px;font-size:14px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 .foot{font-size:11.5px;color:var(--sub);text-align:center;line-height:1.7;padding:8px 12px}
@@ -294,6 +299,7 @@ nav.bottom button.on{color:var(--g)}
   <div class="hbar">
     <svg class="train" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 10h14M9 21l1.5-4M15 21l-1.5-4"/><circle cx="8.5" cy="13.5" r=".9" fill="currentColor"/><circle cx="15.5" cy="13.5" r=".9" fill="currentColor"/></svg>
     <h1 id="htitle">高捷乘車通</h1>
+    <div class="sysw" id="sysSw"><button data-sys="khh" class="on">高雄</button><button data-sys="tpe">台北</button></div>
   </div>
   <div class="subtabs" id="subtabs">
     <button data-s="s-search" class="on">一般搜尋</button><button data-s="s-fav">我的路線</button><button data-s="s-hist">搜尋紀錄</button>
@@ -333,9 +339,7 @@ nav.bottom button.on{color:var(--g)}
 
   <!-- 路線圖 -->
   <section class="tab" id="tab-map">
-    <div class="lmap" id="mapR" style="--c:var(--R)"></div>
-    <div class="lmap" id="mapO" style="--c:var(--O)"></div>
-    <div class="lmap" id="mapC" style="--c:var(--C)"></div>
+    <div id="mapWrap"></div>
   </section>
 
   <!-- 營運資訊 -->
@@ -358,9 +362,7 @@ nav.bottom button.on{color:var(--g)}
   <div class="pk-tabs" id="pkTabs">
     <button data-p="hist" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 4v4h4M12 8v4l3 2"/></svg>輸入紀錄</button>
     <button data-p="fav"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg>常用車站</button>
-    <button data-p="R"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" fill="#e5004f"/><path d="M12 7v10" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>紅線</button>
-    <button data-p="O"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" fill="#f39800"/><path d="M7 12h10" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>橘線</button>
-    <button data-p="C"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" fill="#5fae3c"/><circle cx="12" cy="12" r="4.2" stroke="#fff" stroke-width="2.2" fill="none"/></svg>輕軌</button>
+    <span id="pkLines" style="display:contents"></span>
   </div>
   <div class="pk-body" id="pickList"></div>
 </div></div>
@@ -401,18 +403,23 @@ const $$ = s => [...document.querySelectorAll(s)];
 const DAYNAME = {weekday:"平常日", preholiday:"假日前一日", saturday:"週六", sunday:"週日"};
 const DAYKEYS = ["weekday","preholiday","saturday","sunday"];
 const WK = "日一二三四五六";
-let D, LINE_OF = {};
-const store = { get(k,d){ try{ return JSON.parse(localStorage.getItem("krtc_"+k)) ?? d; }catch{ return d; } }, set(k,v){ localStorage.setItem("krtc_"+k, JSON.stringify(v)); } };
+let D, LINE_OF = {}, SYS = localStorage.getItem("app_sys") === "tpe" ? "tpe" : "khh";
+const DATA = {};
+const sp = () => SYS === "tpe" ? "tpe_" : "krtc_";
+const store = { get(k,d){ try{ return JSON.parse(localStorage.getItem(sp()+k)) ?? d; }catch{ return d; } }, set(k,v){ localStorage.setItem(sp()+k, JSON.stringify(v)); } };
 let st = {from:null, to:null, mode:"dep", useNow:true, dayOverride:null, xfer:store.get("xfer",3), count:store.get("count",5)};
 let tt = {code:"R10", dir:null, day:null};
 
 const pad = n => String(n).padStart(2,"0");
 const fmt = m => { m = Math.round(m); return pad(Math.floor(m/60)%24) + ":" + pad(m%60); };
 const nm = c => D.stations[c].name;
-const lineColor = L => L ? `var(--${L})` : "transparent";
+const lineColor = L => !L ? "transparent" : (SYS === "tpe" && D.lines[L]) ? D.lines[L].color : `var(--${L})`;
 const isLoop = L => !!(D.lines[L] && D.lines[L].loop);
 const rides = r => r.filter(l => !l.walk);
-function codeBadge(c){ const cls = LINE_OF[c].length>1 ? "X" : LINE_OF[c][0]; return `<span class="code ${cls}">${c==="R10"?"R10/O5":c}</span>`; }
+function codeBadge(c){
+  const S = D.stations[c];
+  if (S && S.codes){ const seen = new Set(); return Object.entries(S.codes).filter(([, k]) => !seen.has(k) && seen.add(k)).map(([L, k]) => `<span class="code" style="background:${D.lines[L].color};${L==="Y"||L==="G3"?"color:#333":""}">${k}</span>`).join(""); }
+  const cls = LINE_OF[c].length>1 ? "X" : LINE_OF[c][0]; return `<span class="code ${cls}">${c==="R10"?"R10/O5":c}</span>`; }
 function toast(t){ const e=$("#toast"); e.textContent=t; e.classList.add("on"); clearTimeout(toast.h); toast.h=setTimeout(()=>e.classList.remove("on"),1800); }
 
 // ── 日型與時間（凌晨 0~2 點算前一天的營運日，分鐘加 1440） ──
@@ -563,6 +570,13 @@ function doSearch(save=true){
   const a=st.from, b=st.to;
   if (!a || !b){ toast("請選擇出發站和到達站"); return; }
   if (a===b){ toast("出發站和到達站相同"); return; }
+  if (SYS === "tpe"){
+    const w = curWhen(), [hh, mm] = w.time.split(":").map(Number);
+    lastQuery = {a, b, min: hh*60+mm, date: w.date, tpe: true};
+    renderTpeResults(tpeRoutes(a, b));
+    if (save){ const h = store.get("hist",[]).filter(x=>!(x[0]===a&&x[1]===b)); h.unshift([a,b,Date.now()]); store.set("hist", h.slice(0,20)); }
+    $("#resPage").classList.add("on"); $("#resBody").scrollTop = 0; return;
+  }
   const w = curWhen(); const s = serviceOf(w.date, w.time);
   lastQuery = {a,b,mode:st.mode,min:s.min,day:s.day,date:w.date};
   resSort = "arr";
@@ -648,7 +662,127 @@ function legRows(l, day, idx){
   h += `<div class="mids" id="dm${idx}">${mids.map(s => `<div class="r2 mx"><div class="c1">${fmt(estAt(l.from,l.dep,s,l.dir,day))}</div><div class="c2"><span class="bar" style="background:${c}"></span><span class="mk2 sm" style="--c:${c}"></span></div><div class="c3">${nm(s)}</div></div>`).join("")}</div>`;
   return h;
 }
+// ── 台北捷運：依站間距離估時間，Dijkstra 找路線 ──
+const TPE_KMPM = 33/60;                             // 平均約 33 公里/小時（含停站）
+const tpeX = () => st.xfer > 3 ? 8 : 5;            // 轉乘步行＋候車（預估）
+const tIdx = c => (D._ix ??= Object.fromEntries(D.names.map((n, i) => [n, i])))[c];
+const tDist = (a, b) => D.dist[tIdx(a)][tIdx(b)];
+const tSeg = (a, b) => Math.max(1.5, tDist(a, b) / TPE_KMPM);
+const tFare = (a, b) => D.fare[tIdx(a)][tIdx(b)];
+function tpeDijkstra(a, b, pen){
+  const key = (L, x) => L + "|" + x, dist = {}, prev = {}, done = new Set(), q = [];
+  for (const L of LINE_OF[a]){ dist[key(L, a)] = 0; q.push([0, L, a]); }
+  while (q.length){
+    q.sort((x, y) => x[0] - y[0]); const [d, L, x] = q.shift(), k = key(L, x);
+    if (done.has(k)) continue; done.add(k);
+    if (x === b) return {cost: d, k, prev};
+    const s = D.lines[L].stations, i = s.indexOf(x), nb = [];
+    if (i > 0) nb.push([L, s[i-1], tSeg(x, s[i-1])]);
+    if (i < s.length-1) nb.push([L, s[i+1], tSeg(x, s[i+1])]);
+    for (const L2 of LINE_OF[x]) if (L2 !== L) nb.push([L2, x, pen]);
+    for (const [L2, y, c] of nb){ const k2 = key(L2, y); if (done.has(k2)) continue; if (dist[k2] == null || d + c < dist[k2]){ dist[k2] = d + c; prev[k2] = k; q.push([d + c, L2, y]); } }
+  }
+  return null;
+}
+function tpeLegs(res){
+  const nodes = []; for (let k = res.k; k; k = res.prev[k]) nodes.unshift(k.split("|"));
+  const legs = [];
+  for (const [L, x] of nodes){
+    const last = legs[legs.length-1];
+    if (last && last.L === L) last.stops.push(x);
+    else if (last && last.stops.length === 1) { last.L = L; }          // 起點就換線 → 直接用新線
+    else legs.push({L, stops: [x]});
+  }
+  return legs.filter(l => l.stops.length > 1).map(l => {
+    const s = D.lines[l.L].stations, up = s.indexOf(l.stops[1]) > s.indexOf(l.stops[0]);
+    let mins = 0; for (let i = 1; i < l.stops.length; i++) mins += tSeg(l.stops[i-1], l.stops[i]);
+    return {L: l.L, from: l.stops[0], to: l.stops.at(-1), stops: l.stops, mins, dir: tpeDir(l.L, up, l.stops[0], l.stops.at(-1))};
+  });
+}
+function tpeDir(L, up, a, b){
+  const ln = D.lines[L], end = up ? ln.stations.at(-1) : ln.stations[0];
+  const sib = ln.group && Object.entries(D.lines).find(([k, x]) => k !== L && x.group === ln.group && x.stations.includes(a) && x.stations.includes(b));
+  if (sib && up && sib[1].stations.at(-1) !== end) return `往${end}／${sib[1].stations.at(-1)}`;
+  return `往${end}`;
+}
+function tpeRoutes(a, b){
+  const out = [], seen = new Set();
+  for (const pen of [tpeX(), 25, 60]){
+    const res = tpeDijkstra(a, b, pen); if (!res) continue;
+    const legs = tpeLegs(res), sig = legs.map(l => l.L + l.from + l.to).join("|");
+    if (seen.has(sig)) continue; seen.add(sig);
+    const total = legs.reduce((m, l) => m + l.mins, 0) + (legs.length - 1) * tpeX();
+    out.push({legs, total, fare: tFare(a, b)});
+  }
+  return out.sort((x, y) => x.total - y.total);
+}
+const tLineName = L => D.lines[L].name;
+function renderTpeResults(routes){
+  const q = lastQuery; lastRoutes = routes;
+  let h = `<div class="odband">${nm(q.a)} ⇒ ${nm(q.b)}</div>
+    <div class="estbar">台北捷運沒有使用時刻表：所需時間依站間距離估算（不含候車），轉乘以約 ${tpeX()} 分計。票價為官方單程票全票價。</div>`;
+  if (!routes.length){ $("#resBody").innerHTML = h + `<div class="empty">找不到路線</div>`; return; }
+  const best = Math.min(...routes.map(r => r.total));
+  routes.forEach((r, i) => {
+    const nx = r.legs.length - 1;
+    h += `<div class="rc" data-i="${i}"><div class="n">${i+1}</div><div class="b">
+      <div class="t1">${fmt(q.min)} ➜ <span class="a ${r.total===best?"best":""}">約${fmt(q.min + r.total)}</span> <small>(約${Math.round(r.total)}分)</small></div>
+      <div class="t2">單程 ${r.fare}元 <span class="${nx?"":"xf0"}">${nx ? "轉乘"+nx+"次" : "直達"}</span>${r.total===best && routes.length>1 ? '<span class="sb e">早</span>' : ""}</div>
+      <div class="chain"><span class="sq">發</span>${r.legs.map((l, k) => `<span class="cseg"><span class="lc" style="background:${lineColor(l.L)};${l.L==="Y"?"color:#333":""}">${D.lines[l.L].codes[0].replace(/\d.*/, "")}</span></span>${k < r.legs.length-1 ? `<span>${nm(l.to)}</span>` : ""}`).join("")}<span class="sq">到</span></div>
+      <div class="t3">${r.legs.map(l => tLineName(l.L) + " " + l.dir).join("　→　")}</div>
+    </div><span class="go2">›</span></div>`;
+  });
+  h += `<div class="note">資料：臺北捷運公司開放資料（路線車站、系統票價）。實際以現場為準。</div>`;
+  $("#resBody").innerHTML = h;
+  $$("#resBody .rc").forEach(e => e.onclick = () => showTpeDetail(+e.dataset.i));
+}
+function showTpeDetail(i){
+  detIdx = i; const q = lastQuery, r = lastRoutes[i], d = new Date(q.date + "T00:00");
+  $("#detTitle").textContent = `搜尋結果-${d.getMonth()+1}/${d.getDate()}`;
+  $("#detTabs").innerHTML = lastRoutes.map((_, k) => `<button data-k="${k}" class="${k===i?"on":""}">路線${k+1}</button>`).join("");
+  $$("#detTabs button").forEach(b => b.onclick = () => showTpeDetail(+b.dataset.k));
+  const isFav = store.get("fav",[]).some(x => x[0]===q.a && x[1]===q.b);
+  let t = q.min;
+  let h = `<div class="dsum"><div class="t1">${fmt(q.min)} ➜ 約${fmt(q.min + r.total)} <small>(約${Math.round(r.total)}分)</small></div>
+    <div class="t2">單程票 ${r.fare}元　${r.legs.length>1 ? "轉乘"+(r.legs.length-1)+"次" : "直達"}　距離 ${tDist(q.a, q.b)} 公里</div>
+    <div class="acts">
+      <button id="aFav" class="${isFav?"on":""}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3h12v19l-6-4-6 4V3Zm2 2v13.3l4-2.7 4 2.7V5H8Z"/></svg><span>${isFav?"已加入":"我的路線"}</span></button>
+      <button id="aAll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>全部展開</span></button>
+      <button id="aMap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg><span>路線圖</span></button>
+    </div></div><div class="estbar">時間為依距離估算的約略值（不含候車）。</div><div class="tl2">`;
+  r.legs.forEach((l, k) => {
+    const c = lineColor(l.L), nx = r.legs[k+1];
+    if (k === 0) h += stnRow(l.from, {dep: t, cb: c, kind: "from"});
+    const mids = l.stops.slice(1, -1), n = l.stops.length - 1;
+    let tt0 = t; const times = [];
+    for (let j = 1; j < l.stops.length; j++){ tt0 += tSeg(l.stops[j-1], l.stops[j]); times.push(tt0); }
+    h += `<div class="r2 leg"><div class="c1"><button class="cnt ${mids.length?"":"dis"}" data-m="${k}"><i>▲</i>${n}站<i>▼</i></button></div>
+      <div class="c2"><span class="bar" style="background:${c}"></span></div>
+      <div class="c3"><div class="lname"><span class="lc" style="background:${c};${l.L==="Y"?"color:#333":""}">${D.lines[l.L].codes[0].replace(/\d.*/, "")}</span>${tLineName(l.L)}</div>
+        <div class="lsub">${l.dir}<br>乘車約 ${Math.round(l.mins)} 分${mids.length?`・<span style="color:#2f6fd0">點左邊「${n}站」看途經車站</span>`:""}</div></div></div>
+      <div class="mids" id="dm${k}">${mids.map((x, j) => `<div class="r2 mx"><div class="c1">約${fmt(times[j])}</div><div class="c2"><span class="bar" style="background:${c}"></span><span class="mk2 sm" style="--c:${c}"></span></div><div class="c3">${nm(x)}</div></div>`).join("")}</div>`;
+    t = times.at(-1);
+    if (!nx) h += stnRow(l.to, {arr: t, ct: c, kind: "to"});
+    else {
+      h += stnRow(l.to, {arr: t, ct: c});
+      h += `<div class="r2 walk"><div class="c1"></div><div class="c2"><span class="bar"></span></div><div class="c3">🚶 站內轉乘${tLineName(nx.L)}・約 ${tpeX()} 分（含步行、候車，預估）</div></div>`;
+      t += tpeX();
+      h += stnRow(nx.from, {dep: t, cb: lineColor(nx.L)});
+    }
+  });
+  h += `</div><div class="note">票價、路線依臺北捷運公司開放資料；時間為估算，實際以現場為準。</div>`;
+  $("#detBody").innerHTML = h; $("#detBody").scrollTop = 0; $("#detPage").classList.add("on");
+  $$("#detBody .cnt").forEach(b => b.onclick = () => { if (!b.classList.contains("dis")) $("#dm"+b.dataset.m).classList.toggle("open"); });
+  $("#aAll").onclick = () => { const ms = $$("#detBody .mids"); const open = !ms.every(m => m.classList.contains("open")); ms.forEach(m => m.classList.toggle("open", open)); $("#aAll span").textContent = open ? "全部收合" : "全部展開"; };
+  $("#aFav").onclick = () => {
+    let f = store.get("fav",[]); const has = f.some(x => x[0]===q.a && x[1]===q.b);
+    f = has ? f.filter(x => !(x[0]===q.a && x[1]===q.b)) : [[q.a,q.b], ...f]; store.set("fav", f);
+    $("#aFav").classList.toggle("on", !has); $("#aFav span").textContent = !has ? "已加入" : "我的路線"; toast(!has ? "已加入我的路線" : "已從我的路線移除");
+  };
+  $("#aMap").onclick = () => { closeSheets(); switchTab("map"); };
+}
 function routeText(r){
+  if (SYS === "tpe"){ const q = lastQuery; return `【台北捷運】${nm(q.a)}→${nm(q.b)} 約${Math.round(r.total)}分・${r.fare}元\n` + r.legs.map(l => `${nm(l.from)} 搭${tLineName(l.L)}${l.dir} → ${nm(l.to)}`).join("\n"); }
   const q = lastQuery, fp = fareRoute(r);
   return `【高捷】${nm(q.a)}→${nm(q.b)} ${fmt(rDep(r))}→${fmt(rArr(r))}（${Math.round(rArr(r)-rDep(r))}分${fp?"・"+fp+"元":""}）\n` +
     r.map(l => l.walk ? `步行 ${nm(l.from)}→${nm(l.to)} 約${Math.round(l.arr-l.dep)}分` : `${fmt(l.dep)} ${nm(l.from)} 搭${D.lines[l.L].name}${dirText(l)} → ${fmt(l.arr)} ${nm(l.to)}`).join("\n");
@@ -773,16 +907,34 @@ function xferNote(s, L){
 }
 // ── 路線圖、營運資訊 ──
 function renderMap(){
-  for (const L of ["R","O","C"]){
-    const ln = D.lines[L], s = ln.stations;
+  const order = D.mapOrder || ["R","O","C"];
+  $("#mapWrap").innerHTML = order.map(L => `<div class="lmap" id="map${L}" style="--c:${lineColor(L)}"></div>`).join("");
+  const grp = x => D.lines[x].group || x;
+  for (const L of order){
+    const ln = D.lines[L], st0 = ln.mapStart || 0, s = ln.stations.slice(st0);
     const sub = isLoop(L) ? `環狀線・${s.length} 站・繞一圈約 ${Math.round(ln.loop[ln.up])} 分` : `${nm(s[0])} ↔ ${nm(s[s.length-1])}・${s.length} 站`;
-    $("#map"+L).innerHTML = `<div class="lh" style="--c:${lineColor(L)}"><i></i>${ln.name}<small>${sub}</small></div>` +
-      s.map((c,i) => { const xs = [...LINE_OF[c].filter(x => x!==L), ...partners(c).flatMap(p => LINE_OF[p])]; return `<div class="s ${i===0?"first":""} ${i===s.length-1?"last":""}" data-c="${c}"><span class="b ${c==="R10"?"x":""}">${c==="R10"?(L==="R"?"R10":"O5"):c}</span><span class="n">${nm(c)}${xs.map(x => `<span class="xt" style="background:${lineColor(x)}">轉乘${D.lines[x].name}</span>`).join("")}</span></div>`; }).join("") +
+    $("#map"+L).innerHTML = `<div class="lh" style="--c:${lineColor(L)}"><i></i>${ln.mapTitle || ln.name}<small>${sub}</small></div>` +
+      s.map((c,i) => { const xs = [...new Set([...LINE_OF[c].filter(x => grp(x)!==grp(L)), ...partners(c).flatMap(p => LINE_OF[p])])].filter((x, k, arr) => arr.findIndex(y => grp(y)===grp(x)) === k);
+        const code = ln.codes ? ln.codes[i + st0] : (c==="R10"?(L==="R"?"R10":"O5"):c);
+        return `<div class="s ${i===0?"first":""} ${i===s.length-1?"last":""}" data-c="${c}"><span class="b ${c==="R10"?"x":""}">${code}</span><span class="n">${nm(c)}${xs.map(x => `<span class="xt" style="background:${lineColor(x)};${x==="Y"?"color:#333":""}">轉乘${D.lines[x].name}</span>`).join("")}</span></div>`; }).join("") +
       (isLoop(L) ? `<div class="note">輕軌時刻分平常日／假日兩種；與捷運轉乘需出站步行（App 以約 ${walkMin()} 分估算），票價分開計算。</div>` : "");
   }
   $$(".lmap .s").forEach(e => e.onclick = () => stationMenu(e.dataset.c));
 }
 function renderInfo(){
+  if (SYS === "tpe"){
+    const fl = D.fare.flat().filter(x => x > 0);
+    const rows = (D.mapOrder).map(L => { const ln = D.lines[L], s = ln.stations.slice(ln.mapStart || 0); return `<tr><td><span class="code" style="background:${ln.color};${L==="Y"||L==="G3"?"color:#333":""}">${ln.codes[ln.mapStart||0].replace(/\d.*/, "")}</span>${ln.mapTitle || ln.name}</td><td>${nm(s[0])}－${nm(s.at(-1))}</td><td>${s.length}</td></tr>`; }).join("");
+    $("#infoPage").innerHTML = `
+      <div class="info-c"><h3>台北捷運路線</h3><table class="fl"><tr><th>路線</th><th>區間</th><th>站數</th></tr>${rows}</table>
+        <p style="font-size:12.5px;color:var(--sub)">共 ${D.names.length} 站。機場捷運、淡海／安坑輕軌不屬於台北捷運，未收錄。</p></div>
+      <div class="info-c"><h3>票價</h3><ul>
+        <li>依官方「臺北捷運系統票價」資料，單程票全票 ${Math.min(...fl)}～${Math.max(...fl)} 元，依起訖站最短距離計價。</li>
+        <li>所需時間依站間距離估算（平均約 33 公里/小時，含停站），轉乘以約 5 分計，不含候車。</li></ul></div>
+      <div class="info-c"><h3>官方連結</h3><ul><li><a href="https://www.metro.taipei/" target="_blank" rel="noopener">臺北捷運公司官網</a></li></ul></div>
+      <div class="foot">資料來源：${D.source}<br>資料日期 ${D.updated}・非官方 App，以現場公告為準</div>`;
+    return;
+  }
   const term = [["R","R3","往岡山車站"],["R","RK1","往小港"],["O","O1","往大寮"],["O","OT1","往哈瑪星"],["C","C1","順行"],["C","C1","逆行"]];
   const rows = term.map(([L,c,dir]) => { const w = deps(c,"weekday",dir); return `<tr><td><span class="code ${L}">${c}</span>${nm(c)}</td><td>${dir}</td><td>${fmt(w[0])}</td><td>${fmt(w[w.length-1])}</td></tr>`; }).join("");
   $("#infoPage").innerHTML = `
@@ -799,8 +951,8 @@ function renderInfo(){
     <div class="foot">資料來源：${D.source}<br>資料日期 ${D.updated}・非官方 App，時刻請以現場公告為準</div>`;
 }
 function stationMenu(code){
-  openInfo(`${code==="R10"?"R10/O5":code} ${nm(code)}`, `<div class="list">
-    <div class="it" data-a="from">🟢 設為出發站</div><div class="it" data-a="to">🏁 設為到達站</div><div class="it" data-a="tt">🕒 看這站的時刻表</div></div>`);
+  openInfo(`${SYS==="tpe" ? "" : (code==="R10"?"R10/O5":code)+" "}${nm(code)}`, `<div class="list">
+    <div class="it" data-a="from">🟢 設為出發站</div><div class="it" data-a="to">🏁 設為到達站</div>${SYS==="tpe" ? "" : '<div class="it" data-a="tt">🕒 看這站的時刻表</div>'}</div>`);
   $$("#infoBody [data-a]").forEach(b => b.onclick = () => {
     closeSheets();
     if (b.dataset.a==="tt"){ tt.code=code; store.set("ttcode",code); switchTab("tt"); }
@@ -815,30 +967,34 @@ function openPicker(which){
   pickFor = which;
   $("#pickQ").placeholder = {from:"輸入出發站", to:"輸入到達站", tt:"輸入車站"}[which];
   $("#pickQ").value = ""; $("#pickClr").style.display = "none";
-  pickTab = store.get("recent", []).length ? "hist" : "R";
+  $("#pkLines").innerHTML = (D.lineTabs || ["R","O","C"]).map(L => `<button data-p="${L}"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="${D.lines[L].color || getComputedStyle(document.body).getPropertyValue("--"+L)}"/><text x="12" y="16.3" text-anchor="middle" font-size="${L.length>1?9.5:11}" font-weight="800" fill="${L==="Y"?"#333":"#fff"}">${(D.lines[L].codes ? D.lines[L].codes[0].replace(/\d.*/, "") : L)}</text></svg>${D.lines[L].name.replace(/（.*）/, "")}</button>`).join("");
+  pickTab = store.get("recent", []).length ? "hist" : (D.lineTabs || ["R"])[0];
   renderPick(""); $("#pickSheet").classList.add("on");
   setTimeout(()=>$("#pickQ").focus({preventScroll:true}), 200);
 }
 function renderPick(q){
   q = q.trim().toUpperCase();
   const favs = store.get("favst", []);
-  const match = c => c.includes(q) || nm(c).includes(q) || (c==="R10" && "O5".includes(q));
+  const match = c => c.includes(q) || nm(c).includes(q) || (c==="R10" && "O5".includes(q)) || (D.stations[c].codes && Object.values(D.stations[c].codes).some(k => k.includes(q)));
   const ALL = [...new Set(Object.values(D.lines).flatMap(l => l.stations))];
   const row = (c, star) => `<div class="pr" data-c="${c}">${TRAIN_IC}<span class="pn">${nm(c)}</span>${codeBadge(c)}${star?`<button class="star ${favs.includes(c)?"on":""}" data-star="${c}" aria-label="常用">★</button>`:""}</div>`;
   $$("#pkTabs button").forEach(b => b.classList.toggle("on", !q && b.dataset.p===pickTab));
   let h = "";
   if (q){
-    const all = ALL.filter(match);
+    const codesOf = c => D.stations[c].codes ? Object.values(D.stations[c].codes) : [c];
+    const rank = c => codesOf(c).includes(q) ? 0 : nm(c) === q ? 1 : nm(c).startsWith(q) || codesOf(c).some(k => k.startsWith(q)) ? 2 : 3;
+    const all = ALL.filter(match).sort((x, y) => rank(x) - rank(y));
     h = all.length ? `<div class="gt">搜尋結果</div>${all.map(c=>row(c,true)).join("")}` : `<div class="empty">找不到「${q}」</div>`;
   } else if (pickTab==="hist"){
     const rec = store.get("recent", []).filter(c => D.stations[c]);
-    h = rec.length ? `<div class="gt">輸入紀錄</div>${rec.map(c=>row(c,false)).join("")}` : `<div class="empty">還沒有輸入紀錄。<br>可以直接打站名，或從「紅線」「橘線」選。</div>`;
+    h = rec.length ? `<div class="gt">輸入紀錄</div>${rec.map(c=>row(c,false)).join("")}` : `<div class="empty">還沒有輸入紀錄。<br>可以直接打站名，或從上面的路線分頁選。</div>`;
   } else if (pickTab==="fav"){
     const f = favs.filter(c => D.stations[c]);
-    h = f.length ? `<div class="gt">常用車站</div>${f.map(c=>row(c,true)).join("")}` : `<div class="empty">還沒有常用車站。<br>在「紅線」「橘線」清單按 ★ 加入。</div>`;
+    h = f.length ? `<div class="gt">常用車站</div>${f.map(c=>row(c,true)).join("")}` : `<div class="empty">還沒有常用車站。<br>在路線分頁的清單按 ★ 加入。</div>`;
   } else {
     const L = pickTab, ln = D.lines[L];
     h = `<div class="gt" style="color:${lineColor(L)}">${ln.name}（${isLoop(L) ? "環狀線" : nm(ln.stations[0]) + " ↔ " + nm(ln.stations[ln.stations.length-1])}）</div>${ln.stations.map(c=>row(c,true)).join("")}`;
+    for (const [B, bl] of Object.entries(D.lines)) if (bl.branchOf === L) h += `<div class="gt" style="color:${lineColor(B)}">${bl.mapTitle || bl.name}</div>${bl.stations.slice(bl.pickStart || 0).map(c=>row(c,true)).join("")}`;
   }
   $("#pickList").innerHTML = h;
   $$("#pickList .star").forEach(b => b.onclick = ev => {
@@ -861,7 +1017,7 @@ function switchTab(t){
   $$(".tab").forEach(e => e.classList.toggle("on", e.id==="tab-"+t));
   $$("nav.bottom button").forEach(b => b.classList.toggle("on", b.dataset.tab===t));
   $("#subtabs").style.display = t==="search" ? "flex" : "none";
-  $("#htitle").textContent = {search:"高捷乘車通", tt:"時刻表", map:"路線圖", info:"營運資訊"}[t];
+  $("#htitle").textContent = {search: SYS==="tpe" ? "台北捷運" : "高捷乘車通", tt:"時刻表", map:"路線圖", info:"營運資訊"}[t];
   if (t==="tt") renderTT();
   window.scrollTo(0,0);
 }
@@ -871,20 +1027,33 @@ function openWhen(){
 }
 function whenDay(){ const s = serviceOf($("#dateIn").value, $("#timeIn").value); $("#whenDay").textContent = `使用「${DAYNAME[s.day]}」時刻表`; }
 
-async function init(){
-  D = await (await fetch("data/krtc.json", {cache:"no-cache"})).json();
+async function useSys(sys){
+  if (!DATA[sys]) DATA[sys] = await (await fetch(sys === "tpe" ? "data/tpe.json" : "data/krtc.json", {cache:"no-cache"})).json();
+  SYS = sys; D = DATA[sys]; localStorage.setItem("app_sys", sys);
+  LINE_OF = {};
   for (const L of Object.keys(D.lines)) for (const c of D.lines[L].stations) (LINE_OF[c] ??= []).includes(L) || LINE_OF[c].push(L);
   const f = store.get("from"), t = store.get("to");
-  if (f && D.stations[f]) setStation("from", f); if (t && D.stations[t]) setStation("to", t);
-  tt.code = D.stations[store.get("ttcode")] ? store.get("ttcode") : "R10"; tt.dir = store.get("ttdir");
-  updateWhenTxt(); updateConds(); renderMap(); renderInfo();
+  setStation("from", f && D.stations[f] ? f : null); setStation("to", t && D.stations[t] ? t : null);
+  if (sys === "khh"){ tt.code = D.stations[store.get("ttcode")] ? store.get("ttcode") : "R10"; tt.dir = store.get("ttdir"); }
+  const tpe = sys === "tpe";
+  $$("#sysSw button").forEach(b => b.classList.toggle("on", b.dataset.sys === sys));
+  $("nav.bottom [data-tab=tt]").style.display = tpe ? "none" : "";
+  $("#cDay").style.display = $("#cCount").style.display = tpe ? "none" : "";
+  $("#cFare span").textContent = tpe ? "單程票" : "單程票／普卡";
+  $("#midHint").textContent = tpe ? `台北捷運 ${Object.keys(D.stations).length} 站` : "紅線・橘線・輕軌 全 76 站";
+  $("meta[name=theme-color]").content = "#ffffff";
+  closeSheets(); updateWhenTxt(); updateConds(); renderMap(); renderInfo(); showSub("s-search"); switchTab("search");
+}
+async function init(){
+  await useSys(SYS);
+  $$("#sysSw button").forEach(b => b.onclick = () => { if (b.dataset.sys !== SYS) useSys(b.dataset.sys).then(() => toast(SYS==="tpe" ? "已切換到台北捷運" : "已切換到高雄捷運")); });
 
   $$("[data-pick]").forEach(e => e.onclick = () => openPicker(e.dataset.pick));
   $("#ttPick").onclick = () => openPicker("tt");
   $("#pickQ").oninput = e => { $("#pickClr").style.display = e.target.value ? "block" : "none"; renderPick(e.target.value); };
   $("#pickClr").onclick = () => { $("#pickQ").value=""; $("#pickClr").style.display="none"; renderPick(""); $("#pickQ").focus(); };
   $("#pickTrash").onclick = () => { if (!store.get("recent",[]).length){ toast("沒有輸入紀錄"); return; } store.set("recent", []); pickTab="hist"; renderPick($("#pickQ").value); toast("已清除輸入紀錄"); };
-  $$("#pkTabs button").forEach(b => b.onclick = () => { pickTab=b.dataset.p; $("#pickQ").value=""; $("#pickClr").style.display="none"; renderPick(""); });
+  $("#pkTabs").onclick = e => { const b = e.target.closest("button[data-p]"); if (!b) return; pickTab=b.dataset.p; $("#pickQ").value=""; $("#pickClr").style.display="none"; renderPick(""); };
   $$("[data-close]").forEach(b => b.onclick = closeSheets);
   $$("[data-back]").forEach(b => b.onclick = () => $("#"+b.dataset.back).classList.remove("on"));
   $("#detShare").onclick = shareRoute;
@@ -899,9 +1068,9 @@ async function init(){
     const n = new Date(); st.useNow = $("#dateIn").value===ymd(n) && $("#timeIn").value===hm(n);
     updateWhenTxt(); closeSheets();
   };
-  $("#cXfer").onclick = () => { st.xfer = st.xfer>3 ? 3 : 6; store.set("xfer", st.xfer); updateConds(); toast(st.xfer>3 ? "美麗島轉乘預留 6 分鐘" : "美麗島轉乘預留 3 分鐘"); };
+  $("#cXfer").onclick = () => { st.xfer = st.xfer>3 ? 3 : 6; store.set("xfer", st.xfer); updateConds(); toast(SYS==="tpe" ? `轉乘以約 ${tpeX()} 分估算` : st.xfer>3 ? "美麗島轉乘預留 6 分鐘" : "美麗島轉乘預留 3 分鐘"); };
   $("#cDay").onclick = () => { const o=[null,...DAYKEYS]; st.dayOverride = o[(o.indexOf(st.dayOverride)+1)%o.length]; updateConds(); tt.day=null; toast(st.dayOverride ? `改用「${DAYNAME[st.dayOverride]}」時刻表` : "依日期自動判斷日型"); };
-  $("#cFare").onclick = () => toast("票價為單程票／一卡通普卡全票價");
+  $("#cFare").onclick = () => toast(SYS==="tpe" ? "票價為台北捷運單程票全票價" : "票價為單程票／一卡通普卡全票價");
   $("#cCount").onclick = () => { st.count = st.count===5 ? 10 : 5; store.set("count", st.count); updateConds(); };
   $("#goBtn").onclick = () => doSearch();
   $$("#subtabs button").forEach(b => b.onclick = () => showSub(b.dataset.s));
